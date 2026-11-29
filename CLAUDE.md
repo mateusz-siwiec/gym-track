@@ -69,6 +69,10 @@ preferred.
   - V20 slugs have **no `exerciseTechnique` cues**: `locales.test.ts` exempts migrations named `V20__*` from the
     "3-4 cues per seeded slug" check, and the UI hides the technique panel for them. Writing those cues is open work;
     when done, remove the exemption.
+  - With ~460 exercises, e2e specs must not assume a built-in exercise is on page 1 of the Exercises list: reach it
+    through the search box, and match row/option names anchored at the start (`^Barbell Row`), because a bare
+    `hasText: 'Barbell Row'` also matches "Bent over barbell row". `Exercise.secondaryMuscleGroups` is `@BatchSize`d
+    to avoid an N+1 on `/api/exercises`; keep that when touching the mapping.
   - Several backend tests hard-code the catalog size (`ExerciseSeedTest`, `ExerciseControllerTest`,
     `CustomExerciseControllerTest`: 460, or 461 with one custom exercise). Update them when seeding more exercises.
 - Frontend and backend are decoupled: the SPA under `frontend/` talks to the

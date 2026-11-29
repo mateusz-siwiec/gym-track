@@ -24,7 +24,9 @@ async function seedCustom(request: APIRequestContext, user: ApiUser, name: strin
 }
 
 function row(page: Page, name: string) {
-  return page.getByRole('listitem').filter({ hasText: name })
+  // Anchored at the start: a bare substring would also match longer names such as "Flat barbell bench press".
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return page.getByRole('listitem').filter({ hasText: new RegExp('^' + escaped) })
 }
 
 /** The list shows 10 exercises per page, so a test that needs a specific row passes its name as `search`. */
@@ -79,9 +81,8 @@ test('Mine hides built-in exercises and the muscle filter matches primary or sec
   await expect(page.getByText('No exercises match these filters.')).toBeVisible()
   await page.getByRole('button', { name: 'Clear filters' }).click()
   await expect(page.getByText('No exercises match these filters.')).toHaveCount(0)
-  // Back to the full list: the first page of the paged list, with Barbell Bench Press on it.
+  // Back to the full list: the first page of the paged list.
   await expect(page.locator('.exercise-list .plan-item')).toHaveCount(10)
-  await expect(row(page, 'Barbell Bench Press')).toBeVisible()
   await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true')
 
   // The muscle filter alone also hides non-matching built-ins.
@@ -344,7 +345,7 @@ test.describe('technique tooltip', () => {
     request,
   }) => {
     const user = await registerViaApi(request, 'extech-key')
-    await openList(page, user)
+    await openList(page, user, 'en', 'Barbell Bench Press')
 
     const button = trigger(page)
     const panel = row(page, 'Barbell Bench Press').getByRole('tooltip')
@@ -362,7 +363,7 @@ test.describe('technique tooltip', () => {
 
   test('an outside click closes the cues', async ({ page, request }) => {
     const user = await registerViaApi(request, 'extech-outside')
-    await openList(page, user)
+    await openList(page, user, 'en', 'Barbell Bench Press')
 
     const panel = row(page, 'Barbell Bench Press').getByRole('tooltip')
     await trigger(page).click()
@@ -373,7 +374,7 @@ test.describe('technique tooltip', () => {
 
   test('Enter on a focus-opened panel keeps it open, and tabbing away closes it', async ({ page, request }) => {
     const user = await registerViaApi(request, 'extech-enter')
-    await openList(page, user)
+    await openList(page, user, 'en', 'Barbell Bench Press')
 
     const button = trigger(page)
     const panel = row(page, 'Barbell Bench Press').getByRole('tooltip')
@@ -395,7 +396,7 @@ test.describe('technique tooltip', () => {
 
   test('blurring to nowhere (no new focus target) closes a focus-opened panel', async ({ page, request }) => {
     const user = await registerViaApi(request, 'extech-blur')
-    await openList(page, user)
+    await openList(page, user, 'en', 'Barbell Bench Press')
 
     const button = trigger(page)
     const panel = row(page, 'Barbell Bench Press').getByRole('tooltip')
@@ -411,7 +412,7 @@ test.describe('technique tooltip', () => {
 
   test('Escape on a hover-opened panel closes it without stealing focus', async ({ page, request }) => {
     const user = await registerViaApi(request, 'extech-hoverkey')
-    await openList(page, user)
+    await openList(page, user, 'en', 'Barbell Bench Press')
 
     const select = page.getByLabel('Muscle group')
     await select.focus()
@@ -427,7 +428,7 @@ test.describe('technique tooltip', () => {
 
   test('an outside click closes a keyboard-opened panel', async ({ page, request }) => {
     const user = await registerViaApi(request, 'extech-kbdoutside')
-    await openList(page, user)
+    await openList(page, user, 'en', 'Barbell Bench Press')
 
     const panel = row(page, 'Barbell Bench Press').getByRole('tooltip')
     await trigger(page).focus()

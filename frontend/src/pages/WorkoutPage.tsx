@@ -60,14 +60,20 @@ export default function WorkoutPage() {
   const [refreshKey, setRefreshKey] = useState(0)
 
   useEffect(() => {
+    // A stale load (StrictMode's second mount, or a slow response) must not overwrite a session started meanwhile.
+    let cancelled = false
     Promise.all([getExercises(), getCurrentSession(), listPlans().catch(() => [] as PlanSummary[])])
       .then(([exerciseList, current, planList]) => {
+        if (cancelled) return
         setExercises(exerciseList)
         setSession(current)
         setPlans(planList)
       })
-      .catch((err) => setError({ err, key: 'workout.loadFailed' }))
-      .finally(() => setLoading(false))
+      .catch((err) => !cancelled && setError({ err, key: 'workout.loadFailed' }))
+      .finally(() => !cancelled && setLoading(false))
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   const exercisesById = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises])

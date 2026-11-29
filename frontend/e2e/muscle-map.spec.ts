@@ -33,7 +33,9 @@ async function startFreeForm(page: Page, request: APIRequestContext, user: ApiUs
 }
 
 function row(page: Page, name: string) {
-  return page.getByRole('listitem').filter({ hasText: name })
+  // Anchored at the start: a bare substring would also match longer names such as "Flat barbell bench press".
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return page.getByRole('listitem').filter({ hasText: new RegExp('^' + escaped) })
 }
 
 test('Barbell Row highlights its primary and secondary groups and leaves the chest idle', async ({
@@ -41,7 +43,7 @@ test('Barbell Row highlights its primary and secondary groups and leaves the che
   request,
 }) => {
   const user = await registerViaApi(request, 'mmap-row')
-  await openList(page, user)
+  await openList(page, user, 'en', 'Barbell Row')
 
   const button = row(page, 'Barbell Row').getByRole('button', { name: 'How to do Barbell Row' })
   await button.click()
@@ -170,7 +172,7 @@ test('substitute suggestions show the map for a suggested exercise', async ({ pa
   const panel = page.locator('.substitute-panel')
   await expect(panel.locator('.substitute-item').first()).toBeVisible()
 
-  await panel.getByRole('button', { name: /^How to do / }).first().click()
+  await panel.getByRole('button', { name: /^(How to do |Muscles worked: )/ }).first().click()
   const tooltip = panel.getByRole('tooltip')
   await expect(tooltip).toBeVisible()
   await expect(tooltip).toContainText('Muscles worked')

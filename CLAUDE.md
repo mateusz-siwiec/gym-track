@@ -55,7 +55,7 @@ preferred.
   first created by Hibernate `ddl-auto=update` and was then reset, so Flyway owns it from V1.
   If the Supabase DB ever holds app tables without a `flyway_schema_history` table, drop those
   tables first: `baseline-on-migrate` would otherwise baseline at V1 and skip migrations.
-  Never edit applied migrations; add a new `V<n>` (next is V21) instead.
+  Never edit applied migrations; add a new `V<n>` (next is V22) instead.
   Never point a local run at the Supabase DB (a local run would execute migrations there).
 - Exercise catalog: 460 seeded exercises (`owner_id` null) — the original 50 plus 410 added by `V20__seed_atlas_exercises.sql`
   from the muscle-group categories (first 9 tiles) of the public Polish exercise atlas at fabrykasily.pl/atlas-cwiczen.
@@ -66,9 +66,9 @@ preferred.
   - Display names are translated in the frontend by slug (`exercises.<slug>` in `frontend/src/i18n/locales/{en,pl}.json`,
     see `exerciseName()` in `utils/exercises.ts`); the DB `name` is the English fallback. Every new seeded slug needs
     an entry in both files (`locales.test.ts` enforces it).
-  - V20 slugs have **no `exerciseTechnique` cues**: `locales.test.ts` exempts migrations named `V20__*` from the
-    "3-4 cues per seeded slug" check, and the UI hides the technique panel for them. Writing those cues is open work;
-    when done, remove the exemption.
+  - Every seeded slug needs 3-4 `exerciseTechnique` cues in both locale files (`locales.test.ts` enforces it). The V20
+    exercises' cues are movement-pattern templates plus one equipment cue, not hand-tailored per exercise, so refine
+    individual ones when you notice a poor fit. V21 corrected six front raises that V20 had filed under rear delts.
   - With ~460 exercises, e2e specs must not assume a built-in exercise is on page 1 of the Exercises list: reach it
     through the search box, and match row/option names anchored at the start (`^Barbell Row`), because a bare
     `hasText: 'Barbell Row'` also matches "Bent over barbell row". `Exercise.secondaryMuscleGroups` is `@BatchSize`d

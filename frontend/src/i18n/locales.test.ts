@@ -54,8 +54,6 @@ describe('locale parity', () => {
 })
 
 const migrationsDir = resolve(__dirname, '../../../src/main/resources/db/migration')
-// V20 seeds the exercise atlas names only; technique cues for those slugs are still to be written, and the UI
-// shows no technique panel for a slug without them (exerciseTechnique() returns null).
 const slugsOf = (files: string[]) =>
   files.flatMap((file) => {
     const sql = readFileSync(resolve(migrationsDir, file), 'utf8')
@@ -66,15 +64,14 @@ const slugsOf = (files: string[]) =>
 
 const sqlFiles = readdirSync(migrationsDir).filter((file) => file.endsWith('.sql'))
 const seededSlugs = slugsOf(sqlFiles)
-const techniqueRequiredSlugs = slugsOf(sqlFiles.filter((file) => !file.startsWith('V20__')))
 
 describe('seeded exercise technique', () => {
   it.each([
     ['en', en],
     ['pl', pl],
-  ])('has 3-4 non-empty cues in %s for every seeded slug (except V20)', (_lang, resource) => {
+  ])('has 3-4 non-empty cues in %s for every seeded slug', (_lang, resource) => {
     const technique = (resource as { exerciseTechnique: Record<string, unknown> }).exerciseTechnique
-    const invalid = techniqueRequiredSlugs.filter((slug) => {
+    const invalid = seededSlugs.filter((slug) => {
       const cues = technique[slug]
       return (
         !Array.isArray(cues) ||

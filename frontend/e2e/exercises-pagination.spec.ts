@@ -96,7 +96,7 @@ test('changing the search or a filter returns to page 1, and a short result list
   await expect(pager(page).getByText(`Page 3 of ${pages}`)).toBeVisible()
 
   // A filter that still leaves more than one page starts again on page 1.
-  await page.getByLabel('Muscle group').selectOption('BICEPS')
+  await page.getByLabel('Muscle group').selectOption('ADDUCTORS')
   await expect(rows(page).first()).toBeVisible()
   const filteredPages = Math.ceil((await rows(page).count()) / PAGE_SIZE)
   expect(filteredPages).toBe(1)
@@ -106,7 +106,7 @@ test('changing the search or a filter returns to page 1, and a short result list
   await expect(pager(page).getByText(new RegExp(`^Page 1 of ${pages}`))).toBeVisible()
 
   await next(page).click()
-  await page.getByLabel('Search exercises').fill('curl')
+  await page.getByLabel('Search exercises').fill('Reset Curl')
   await expect(pager(page)).toHaveCount(0)
   expect(await rows(page).count()).toBeLessThanOrEqual(PAGE_SIZE)
   await page.getByLabel('Search exercises').fill('')

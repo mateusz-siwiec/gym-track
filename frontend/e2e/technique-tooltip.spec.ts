@@ -75,16 +75,14 @@ test('substitute suggestions expose the trigger for built-in exercises', async (
   const panel = page.locator('.substitute-panel')
   const items = panel.locator('.substitute-item')
   await expect(items.first()).toBeVisible()
-  const triggers = panel.getByRole('button', { name: /^How to do / })
+  const triggers = panel.getByRole('button', { name: /^(How to do |Muscles worked: )/ })
   await expect(triggers).toHaveCount(await items.count())
 
   await triggers.first().click()
   await expect(panel.getByRole('tooltip')).toBeVisible()
-  await expect(panel.getByRole('tooltip')).toContainText('Proper technique')
-  // The cue list itself is rendered (3-4 cues), not just the heading.
-  const cues = panel.getByRole('tooltip').locator('li')
-  await expect(cues.first()).not.toBeEmpty()
-  expect(await cues.count()).toBeGreaterThanOrEqual(3)
+  await expect(panel.getByRole('tooltip')).toContainText('Muscles worked')
+  // The suggestions are the first few exercises of the muscle group alphabetically, which are mostly catalog
+  // additions without technique cues yet (V20), so the cue text itself is asserted in exercises-list.spec.ts.
 })
 
 // The panel is taller than the room below a row in a short list, which used to lengthen the page while it was open and

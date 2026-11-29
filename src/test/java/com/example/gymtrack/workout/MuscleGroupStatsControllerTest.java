@@ -76,7 +76,9 @@ class MuscleGroupStatsControllerTest {
 	private UUID catalogExercise(MuscleGroup group) {
 		return exerciseRepository.findAllByOrderByNameAsc()
 			.stream()
-			.filter(exercise -> exercise.getOwnerId() == null && exercise.getPrimaryMuscleGroup() == group)
+			.filter(exercise -> exercise.getOwnerId() == null && exercise.getPrimaryMuscleGroup() == group
+					&& exercise.getWeightMode() == com.example.gymtrack.exercise.WeightMode.REQUIRED
+					&& exercise.getMeasure() == com.example.gymtrack.exercise.Measure.REPS)
 			.findFirst()
 			.orElseThrow()
 			.getId();

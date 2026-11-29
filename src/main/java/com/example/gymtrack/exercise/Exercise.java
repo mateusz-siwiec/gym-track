@@ -13,6 +13,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
 @Table(name = "exercises")
@@ -39,6 +40,9 @@ public class Exercise {
 	@Column(nullable = false)
 	private Measure measure = Measure.REPS;
 
+	// Batch-loaded: without it every exercise in a list query costs one extra select (N+1), which hurts now
+	// that the catalog has several hundred exercises.
+	@BatchSize(size = 500)
 	@ElementCollection(fetch = FetchType.EAGER)
 	@CollectionTable(name = "exercise_secondary_muscle_groups", joinColumns = @JoinColumn(name = "exercise_id"))
 	@Column(name = "muscle_group", nullable = false)

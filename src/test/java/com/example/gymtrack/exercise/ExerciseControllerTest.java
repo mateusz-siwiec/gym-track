@@ -73,7 +73,7 @@ class ExerciseControllerTest {
 	void listReturnsAllSeededExercisesWithAllFields() throws Exception {
 		mockMvc.perform(get("/api/exercises").header(HttpHeaders.AUTHORIZATION, bearerToken()))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$", hasSize(50)))
+			.andExpect(jsonPath("$", hasSize(460)))
 			.andExpect(jsonPath("$[*].id", everyItem(notNullValue())))
 			.andExpect(jsonPath("$[*].slug", everyItem(notNullValue())))
 			.andExpect(jsonPath("$[*].name", everyItem(notNullValue())))
@@ -86,7 +86,7 @@ class ExerciseControllerTest {
 		mockMvc.perform(get("/api/exercises").param("muscleGroup", "MID_CHEST")
 				.header(HttpHeaders.AUTHORIZATION, bearerToken()))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$", hasSize(3)))
+			.andExpect(jsonPath("$[*].slug", hasItem("barbell-bench-press")))
 			.andExpect(jsonPath("$[*].primaryMuscleGroup", everyItem(is("MID_CHEST"))));
 	}
 
@@ -95,8 +95,8 @@ class ExerciseControllerTest {
 		mockMvc.perform(get("/api/exercises").param("muscleGroup", "LOWER_CHEST")
 				.header(HttpHeaders.AUTHORIZATION, bearerToken()))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$", hasSize(2)))
-			.andExpect(jsonPath("$[*].slug", containsInAnyOrder("decline-bench-press", "chest-dip")))
+			.andExpect(jsonPath("$[*].slug", hasItem("decline-bench-press")))
+			.andExpect(jsonPath("$[*].slug", hasItem("chest-dip")))
 			.andExpect(jsonPath("$[*].primaryMuscleGroup", everyItem(is("LOWER_CHEST"))));
 	}
 

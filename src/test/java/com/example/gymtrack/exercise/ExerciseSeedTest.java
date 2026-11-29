@@ -33,11 +33,12 @@ class ExerciseSeedTest {
 	private JdbcTemplate jdbcTemplate;
 
 	@Test
-	void seedHasFiftyExercisesWithUniqueSlugs() {
+	void seedHasExpectedExercisesWithUniqueSlugs() {
 		List<Exercise> exercises = exerciseRepository.findAll();
 
-		assertThat(exercises).hasSize(50);
-		assertThat(exercises.stream().map(Exercise::getSlug).distinct()).hasSize(50);
+		// 50 original catalog exercises + 410 added by V20 (atlas seed).
+		assertThat(exercises).hasSize(460);
+		assertThat(exercises.stream().map(Exercise::getSlug).distinct()).hasSize(460);
 	}
 
 	@Test
@@ -217,7 +218,9 @@ class ExerciseSeedTest {
 		}
 		assertThat(exerciseRepository.findAll().stream().filter(e -> e.getMeasure() == Measure.DURATION))
 				.extracting(Exercise::getSlug)
-				.containsExactlyInAnyOrder("plank", "copenhagen-plank");
+				.contains("plank", "copenhagen-plank")
+				// V20 adds further timed holds (planks, hollow body, carries); everything else stays in reps.
+				.doesNotContain("barbell-bench-press", "deadlift", "pull-up");
 		assertThat(bySlug("barbell-bench-press").getMeasure()).isEqualTo(Measure.REPS);
 		assertThat(bySlug("deadlift").getMeasure()).isEqualTo(Measure.REPS);
 	}

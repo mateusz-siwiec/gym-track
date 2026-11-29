@@ -24,7 +24,14 @@ async function seedCustom(request: APIRequestContext, user: ApiUser, name: strin
 }
 
 function row(page: Page, name: string) {
-  return page.getByRole('listitem').filter({ hasText: name })
+  // Anchored at the start: a bare substring would also match longer names such as "Flat barbell bench press".
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return page.getByRole('listitem').filter({ hasText: new RegExp('^' + escaped) })
+}
+
+// The list shows 10 exercises per page, so a row is reached through the search box.
+async function find(page: Page, text: string) {
+  await page.getByLabel('Search exercises').fill(text)
 }
 
 function star(page: Page, name: string, lang: 'en' | 'pl' = 'en') {
@@ -49,6 +56,7 @@ test('a built-in and a custom exercise can be starred and stay starred after a r
   await seedCustom(request, user, name)
   await openList(page, user)
 
+  await find(page, 'Barbell Bench Press')
   await expect(star(page, 'Barbell Bench Press')).toHaveAttribute('aria-pressed', 'false')
   await star(page, 'Barbell Bench Press').click()
   await expect(star(page, 'Barbell Bench Press')).toHaveAttribute('aria-pressed', 'true')
@@ -58,9 +66,12 @@ test('a built-in and a custom exercise can be starred and stay starred after a r
   await expect(star(page, name)).toHaveAttribute('aria-pressed', 'true')
 
   await page.reload()
+  await find(page, 'Barbell Bench Press')
   await expect(star(page, 'Barbell Bench Press')).toHaveAttribute('aria-pressed', 'true')
+  await find(page, 'Barbell Row')
   await expect(star(page, 'Barbell Row')).toHaveAttribute('aria-pressed', 'false')
   // The star does not turn built-in rows into editable ones.
+  await find(page, 'Barbell Bench Press')
   await expect(row(page, 'Barbell Bench Press').getByRole('link', { name: /^Edit/ })).toHaveCount(0)
   await page.getByLabel('Search exercises').fill(name)
   await expect(star(page, name)).toHaveAttribute('aria-pressed', 'true')
@@ -77,10 +88,13 @@ test('Favourites lists only starred exercises; un-starring there removes the row
   await expect(page.getByText('No favourite exercises yet.')).toBeVisible()
 
   await page.getByRole('button', { name: 'All', exact: true }).click()
+  await find(page, 'Barbell Bench Press')
   await star(page, 'Barbell Bench Press').click()
   await expect(star(page, 'Barbell Bench Press')).toHaveAttribute('aria-pressed', 'true')
+  await find(page, 'Barbell Row')
   await star(page, 'Barbell Row').click()
   await expect(star(page, 'Barbell Row')).toHaveAttribute('aria-pressed', 'true')
+  await find(page, '')
 
   await page.getByRole('button', { name: 'Favourites', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Favourites', exact: true })).toHaveAttribute('aria-pressed', 'true')
@@ -126,13 +140,12 @@ test('search narrows the list ignoring case and accents, combines with other fil
   await page.getByRole('button', { name: 'Clear filters' }).click()
   await expect(search).toHaveValue('')
   await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await expect(row(page, 'Barbell Bench Press')).toBeVisible()
   // The full list is back, so it is paged again.
   await expect(page.getByRole('navigation', { name: 'Exercise pages' })).toBeVisible()
 
   // Search combines with the muscle filter.
   await page.getByLabel('Muscle group').selectOption('BICEPS')
-  await search.fill('bench')
+  await search.fill('bench press')
   await expect(page.getByText('No exercises match these filters.')).toBeVisible()
 })
 
@@ -140,7 +153,7 @@ test('in Polish a translated built-in name is found when typed without diacritic
   const user = await registerViaApi(request, 'exfav-pl')
   await openList(page, user, 'pl')
 
-  await page.getByLabel('Szukaj ćwiczeń').fill('lawce skosnej')
+  await page.getByLabel('Szukaj ćwiczeń').fill('hantli na lawce skosnej')
   await expect(row(page, 'Wyciskanie hantli na ławce skośnej')).toBeVisible()
   await expect(page.locator('.plan-list .plan-item')).toHaveCount(1)
 
@@ -152,14 +165,17 @@ test("one user's stars are not visible to another user", async ({ page, request 
   const first = await registerViaApi(request, 'exfav-iso-a')
   const second = await registerViaApi(request, 'exfav-iso-b')
   await openList(page, first)
+  await find(page, 'Barbell Bench Press')
   await star(page, 'Barbell Bench Press').click()
   await expect(star(page, 'Barbell Bench Press')).toHaveAttribute('aria-pressed', 'true')
   await page.reload()
+  await find(page, 'Barbell Bench Press')
   await expect(star(page, 'Barbell Bench Press')).toHaveAttribute('aria-pressed', 'true')
 
   await page.evaluate(() => localStorage.clear())
   await page.context().clearCookies()
   await openList(page, second)
+  await find(page, 'Barbell Bench Press')
   await expect(star(page, 'Barbell Bench Press')).toHaveAttribute('aria-pressed', 'false')
   await page.getByRole('button', { name: 'Favourites', exact: true }).click()
   await expect(page.getByText('No favourite exercises yet.')).toBeVisible()
@@ -170,6 +186,7 @@ test('a failed toggle rolls the star back and shows an alert', async ({ page, re
   await openList(page, user)
 
   await page.route('**/api/exercises/*/favorite', (route) => route.fulfill({ status: 500, body: '{}' }))
+  await find(page, 'Barbell Bench Press')
   await star(page, 'Barbell Bench Press').click()
 
   await expect(page.getByRole('alert')).toBeVisible()
@@ -233,7 +250,7 @@ test('workout picker: typing narrows the options and the selection survives clea
 
   await search.fill('BENCH')
   await expect(select.locator('option', { hasText: 'Barbell Row' })).toHaveCount(0)
-  await expect(select.locator('option', { hasText: 'Barbell Bench Press' })).toHaveCount(1)
+  await expect(select.locator('option', { hasText: /^Barbell Bench Press —/ })).toHaveCount(1)
   expect(await select.locator('option').count()).toBeLessThan(total)
 
   await select.selectOption({ label: BENCH })
@@ -271,7 +288,7 @@ test('workout picker: starred exercises are grouped first and listed once; no fa
 
   await expect(select.locator('optgroup')).toHaveCount(0)
 
-  await starViaApi(request, user, 'Barbell Row')
+  await starViaApi(request, user, 'Seated Leg Curl')
   await page.reload()
   await expect(select).toBeVisible()
 
@@ -279,11 +296,11 @@ test('workout picker: starred exercises are grouped first and listed once; no fa
   await expect(groups).toHaveCount(2)
   await expect(groups.nth(0)).toHaveAttribute('label', 'Favourites')
   await expect(groups.nth(1)).toHaveAttribute('label', 'Other exercises')
-  await expect(groups.nth(0).locator('option')).toHaveText(['Barbell Row — Lats'])
-  await expect(select.locator('option', { hasText: 'Barbell Row' })).toHaveCount(1)
+  await expect(groups.nth(0).locator('option')).toHaveText(['Seated Leg Curl — Hamstrings'])
+  await expect(select.locator('option', { hasText: /^Seated Leg Curl —/ })).toHaveCount(1)
 
   // With only favourites matching, the other group disappears.
-  await page.locator('#exercise-search').fill('barbell row')
+  await page.locator('#exercise-search').fill('seated leg curl')
   await expect(select.locator('optgroup')).toHaveCount(1)
 })
 

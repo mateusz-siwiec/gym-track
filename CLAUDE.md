@@ -55,8 +55,22 @@ preferred.
   first created by Hibernate `ddl-auto=update` and was then reset, so Flyway owns it from V1.
   If the Supabase DB ever holds app tables without a `flyway_schema_history` table, drop those
   tables first: `baseline-on-migrate` would otherwise baseline at V1 and skip migrations.
-  Never edit applied migrations; add a new `V<n>` (next is V20) instead.
+  Never edit applied migrations; add a new `V<n>` (next is V21) instead.
   Never point a local run at the Supabase DB (a local run would execute migrations there).
+- Exercise catalog: 460 seeded exercises (`owner_id` null) — the original 50 plus 410 added by `V20__seed_atlas_exercises.sql`
+  from the muscle-group categories (first 9 tiles) of the public Polish exercise atlas at fabrykasily.pl/atlas-cwiczen.
+  Only the exercise *names* come from that site; slugs (English kebab-case), primary/secondary muscle groups,
+  `weight_mode` and `measure` are our own rule-based mapping, so some are best guesses (e.g. `hip-drop`).
+  The site's descriptions, images and videos are deliberately not copied. Not imported: the atlas's non-muscle
+  categories (Street Workout, home, Crossfit, Kettlebell, stretching, mobilisation, foam rolling).
+  - Display names are translated in the frontend by slug (`exercises.<slug>` in `frontend/src/i18n/locales/{en,pl}.json`,
+    see `exerciseName()` in `utils/exercises.ts`); the DB `name` is the English fallback. Every new seeded slug needs
+    an entry in both files (`locales.test.ts` enforces it).
+  - V20 slugs have **no `exerciseTechnique` cues**: `locales.test.ts` exempts migrations named `V20__*` from the
+    "3-4 cues per seeded slug" check, and the UI hides the technique panel for them. Writing those cues is open work;
+    when done, remove the exemption.
+  - Several backend tests hard-code the catalog size (`ExerciseSeedTest`, `ExerciseControllerTest`,
+    `CustomExerciseControllerTest`: 460, or 461 with one custom exercise). Update them when seeding more exercises.
 - Frontend and backend are decoupled: the SPA under `frontend/` talks to the
   backend only via `/api/**` REST calls. There is no server-side templating.
 - Deployment: multi-stage `Dockerfile` (builds with `eclipse-temurin:21-jdk`,

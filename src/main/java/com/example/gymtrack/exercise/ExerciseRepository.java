@@ -58,6 +58,8 @@ public interface ExerciseRepository extends JpaRepository<Exercise, UUID> {
 	boolean existsVisibleByNameExcludingId(@Param("name") String name, @Param("userId") UUID userId,
 			@Param("excludeId") UUID excludeId);
 
+	long countByOwnerId(UUID ownerId);
+
 	List<Exercise> findByOwnerIdOrderByNameAsc(UUID ownerId);
 
 	Optional<Exercise> findByIdAndOwnerId(UUID id, UUID ownerId);

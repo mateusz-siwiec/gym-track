@@ -4,7 +4,11 @@ import com.example.gymtrack.common.ErrorCode;
 import com.example.gymtrack.common.ResourceNotFoundException;
 import com.example.gymtrack.plan.TrainingPlanRepository;
 import com.example.gymtrack.workout.WorkoutSetRepository;
+import com.example.gymtrack.workout.ExerciseLastLogged;
+import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -13,6 +17,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ExerciseService {
+
+	/** Soft cap on custom exercises per user; a count-then-insert check, so concurrent creates may overshoot slightly. */
+	static final int MAX_CUSTOM_EXERCISES = 100;
 
 	private final ExerciseRepository exerciseRepository;
 
@@ -40,7 +47,18 @@ public class ExerciseService {
 
 	private List<ExerciseResponse> toResponses(UUID userId, List<Exercise> exercises) {
 		Set<UUID> favorites = favoriteRepository.findExerciseIdsByUserId(userId);
-		return exercises.stream().map((e) -> ExerciseResponse.from(e, favorites.contains(e.getId()))).toList();
+		Map<UUID, Instant> lastLogged = lastLoggedByExercise(userId);
+		return exercises.stream()
+			.map((e) -> ExerciseResponse.from(e, favorites.contains(e.getId()), lastLogged.get(e.getId())))
+			.toList();
+	}
+
+	private Map<UUID, Instant> lastLoggedByExercise(UUID userId) {
+		Map<UUID, Instant> result = new HashMap<>();
+		for (ExerciseLastLogged row : workoutSetRepository.findLastLoggedByUser(userId)) {
+			result.put(row.exerciseId(), row.lastLoggedAt());
+		}
+		return result;
 	}
 
 	@Transactional
@@ -76,11 +94,16 @@ public class ExerciseService {
 			throw new ExerciseConflictException(ErrorCode.EXERCISE_NAME_TAKEN, "An exercise with this name already exists");
 		}
 
+		if (exerciseRepository.countByOwnerId(userId) >= MAX_CUSTOM_EXERCISES) {
+			throw new ExerciseConflictException(ErrorCode.EXERCISE_LIMIT_REACHED,
+					"You can have at most " + MAX_CUSTOM_EXERCISES + " custom exercises");
+		}
+
 		try {
 			Exercise exercise = exerciseRepository.saveAndFlush(
 					new Exercise(userId, name, request.primaryMuscleGroup(), request.secondaryMuscleGroups(),
 							request.weightMode(), request.measure()));
-			return ExerciseResponse.from(exercise, false);
+			return ExerciseResponse.from(exercise, false, null);
 		}
 		catch (DataIntegrityViolationException e) {
 			// A concurrent create with the same name won the race past the check above.
@@ -114,7 +137,9 @@ public class ExerciseService {
 			exercise.update(name, request.primaryMuscleGroup(), request.secondaryMuscleGroups(),
 					request.weightMode(), request.measure());
 			Exercise saved = exerciseRepository.saveAndFlush(exercise);
-			return ExerciseResponse.from(saved, favoriteRepository.findExerciseIdsByUserId(userId).contains(id));
+			Instant lastLogged = lastLoggedByExercise(userId).get(id);
+			return ExerciseResponse.from(saved, favoriteRepository.findExerciseIdsByUserId(userId).contains(id),
+					lastLogged);
 		}
 		catch (DataIntegrityViolationException e) {
 			// A concurrent create/rename with the same name won the race past the check above.

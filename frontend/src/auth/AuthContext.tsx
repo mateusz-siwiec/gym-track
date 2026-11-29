@@ -4,6 +4,7 @@ import {
   clearStoredToken,
   getMe,
   getStoredToken,
+  invalidateExercises,
   login as apiLogin,
   register as apiRegister,
   setStoredToken,
@@ -62,18 +63,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function login(email: string, password: string) {
     const result = await apiLogin(email, password)
+    invalidateExercises()
     setStoredToken(result.token)
     setUser({ id: result.id, email: result.email })
   }
 
   async function register(email: string, password: string) {
     const result = await apiRegister(email, password)
+    invalidateExercises()
     setStoredToken(result.token)
     setUser({ id: result.id, email: result.email })
   }
 
   function logout() {
     clearStoredToken()
+    invalidateExercises()
     setUser(null)
   }
 

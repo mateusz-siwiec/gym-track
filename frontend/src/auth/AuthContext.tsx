@@ -77,7 +77,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   function logout() {
     clearStoredToken()
-    invalidateExercises()
     setUser(null)
   }
 

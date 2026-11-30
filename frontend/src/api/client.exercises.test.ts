@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getExercises, invalidateExercises, setExerciseFavorite } from './client'
+import { clearStoredToken, getExercises, invalidateExercises, setExerciseFavorite } from './client'
 
 function exercise(id: string) {
   return {
@@ -53,6 +53,21 @@ describe('exercise cache', () => {
     await getExercises()
     fetchMock.mockImplementationOnce(() => Promise.resolve({ ok: true, status: 204 } as Response))
     await setExerciseFavorite('a', true)
+    await getExercises()
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+  })
+
+  it('is cleared when the stored token is cleared (logout, failed session check)', async () => {
+    await getExercises()
+    clearStoredToken()
+    await getExercises()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('invalidates even when the mutation request fails', async () => {
+    await getExercises()
+    fetchMock.mockImplementationOnce(() => Promise.reject(new TypeError('network down')))
+    await expect(setExerciseFavorite('a', true)).rejects.toThrow()
     await getExercises()
     expect(fetchMock).toHaveBeenCalledTimes(3)
   })

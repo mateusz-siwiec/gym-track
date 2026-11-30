@@ -23,6 +23,14 @@ public interface WorkoutSetRepository extends JpaRepository<WorkoutSet, UUID> {
 			""")
 	List<ExerciseLastLogged> findLastLoggedByUser(@Param("userId") UUID userId);
 
+	/** Newest set time of one exercise over all of the user's sessions, or null when never logged. */
+	@Query("""
+			select max(s.loggedAt)
+			from WorkoutSet s
+			where s.session.userId = :userId and s.exerciseId = :exerciseId
+			""")
+	Instant findLastLoggedAt(@Param("userId") UUID userId, @Param("exerciseId") UUID exerciseId);
+
 	List<WorkoutSet> findBySessionIdOrderByLoggedAtAscIdAsc(UUID sessionId);
 
 	Optional<WorkoutSet> findByIdAndSessionId(UUID id, UUID sessionId);

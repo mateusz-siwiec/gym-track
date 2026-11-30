@@ -77,8 +77,10 @@ export function setStoredToken(token: string): void {
   localStorage.setItem(TOKEN_STORAGE_KEY, token)
 }
 
+/** Also drops the exercise cache, which holds per-user data, so no path that signs a user out can leave it behind. */
 export function clearStoredToken(): void {
   localStorage.removeItem(TOKEN_STORAGE_KEY)
+  invalidateExercises()
 }
 
 export async function register(email: string, password: string): Promise<AuthResponse> {
@@ -223,36 +225,52 @@ export interface CreateExerciseInput {
   measure?: Measure
 }
 
+// The mutations below drop the exercise cache in `finally`: a request that fails on the client may still have
+// been committed by the server, so the cached list cannot be trusted after any attempt.
 export async function createExercise(input: CreateExerciseInput): Promise<Exercise> {
-  const res = await authFetch('/api/exercises', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  })
-  invalidateExercises()
+  let res: Response
+  try {
+    res = await authFetch('/api/exercises', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    })
+  } finally {
+    invalidateExercises()
+  }
   return res.json()
 }
 
 export async function updateExercise(id: string, input: CreateExerciseInput): Promise<Exercise> {
-  const res = await authFetch(`/api/exercises/${id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  })
-  invalidateExercises()
+  let res: Response
+  try {
+    res = await authFetch(`/api/exercises/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    })
+  } finally {
+    invalidateExercises()
+  }
   return res.json()
 }
 
 /** Resolves on 204 No Content; there is no body to parse. */
 export async function deleteExercise(id: string): Promise<void> {
-  await authFetch(`/api/exercises/${id}`, { method: 'DELETE' })
-  invalidateExercises()
+  try {
+    await authFetch(`/api/exercises/${id}`, { method: 'DELETE' })
+  } finally {
+    invalidateExercises()
+  }
 }
 
 /** Idempotent: PUT marks the exercise as a favourite, DELETE clears it. Resolves on 204 No Content. */
 export async function setExerciseFavorite(id: string, favorite: boolean): Promise<void> {
-  await authFetch(`/api/exercises/${id}/favorite`, { method: favorite ? 'PUT' : 'DELETE' })
-  invalidateExercises()
+  try {
+    await authFetch(`/api/exercises/${id}/favorite`, { method: favorite ? 'PUT' : 'DELETE' })
+  } finally {
+    invalidateExercises()
+  }
 }
 
 export async function startSession(planId?: string): Promise<WorkoutSession> {
@@ -280,18 +298,25 @@ export async function endSession(id: string): Promise<WorkoutSession> {
 }
 
 export async function logSet(sessionId: string, input: LogSetInput): Promise<WorkoutSet> {
-  const res = await authFetch(`/api/workout-sessions/${sessionId}/sets`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  })
-  invalidateExercises()
+  let res: Response
+  try {
+    res = await authFetch(`/api/workout-sessions/${sessionId}/sets`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    })
+  } finally {
+    invalidateExercises()
+  }
   return res.json()
 }
 
 export async function deleteSet(sessionId: string, setId: string): Promise<void> {
-  await authFetch(`/api/workout-sessions/${sessionId}/sets/${setId}`, { method: 'DELETE' })
-  invalidateExercises()
+  try {
+    await authFetch(`/api/workout-sessions/${sessionId}/sets/${setId}`, { method: 'DELETE' })
+  } finally {
+    invalidateExercises()
+  }
 }
 
 export async function getProgression(exerciseId: string): Promise<ProgressionPoint[]> {
@@ -496,8 +521,11 @@ export async function updatePlan(id: string, input: PlanInput): Promise<Plan> {
 
 /** Deletes a workout together with its sets. Resolves on 204 No Content. */
 export async function deleteWorkout(id: string): Promise<void> {
-  await authFetch(`/api/workout-sessions/${id}`, { method: 'DELETE' })
-  invalidateExercises()
+  try {
+    await authFetch(`/api/workout-sessions/${id}`, { method: 'DELETE' })
+  } finally {
+    invalidateExercises()
+  }
 }
 
 /** Resolves on 204 No Content; there is no body to parse. */

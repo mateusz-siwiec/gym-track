@@ -29,7 +29,7 @@ function row(page: Page, name: string) {
   return page.getByRole('listitem').filter({ hasText: new RegExp('^' + escaped) })
 }
 
-/** The list shows 10 exercises per page, so a test that needs a specific row passes its name as `search`. */
+/** The list shows 25 exercises per page, so a test that needs a specific row passes its name as `search`. */
 async function openList(page: Page, user: ApiUser, lang: 'en' | 'pl' = 'en', search?: string) {
   await login(page, user)
   if (lang === 'pl') await page.evaluate(() => localStorage.setItem('gymtrack.lang', 'pl'))
@@ -70,23 +70,23 @@ test('Mine hides built-in exercises and the muscle filter matches the primary gr
   await expect(row(page, 'Barbell Bench Press')).toHaveCount(0)
 
   // The custom exercise has ABS only as a secondary group, so that filter does not list it.
-  await page.getByLabel('Muscle group').selectOption('ABS')
+  await page.getByLabel('Muscle', { exact: true }).selectOption('ABS')
   await expect(row(page, name)).toHaveCount(0)
   // Primary match.
-  await page.getByLabel('Muscle group').selectOption('BICEPS')
+  await page.getByLabel('Muscle', { exact: true }).selectOption('BICEPS')
   await expect(row(page, name)).toBeVisible()
 
   // No match -> message and clear filters.
-  await page.getByLabel('Muscle group').selectOption('CALVES')
+  await page.getByLabel('Muscle', { exact: true }).selectOption('CALVES')
   await expect(page.getByText('No exercises match these filters.')).toBeVisible()
   await page.getByRole('button', { name: 'Clear filters' }).click()
   await expect(page.getByText('No exercises match these filters.')).toHaveCount(0)
   // Back to the full list: the first page of the paged list.
-  await expect(page.locator('.exercise-list .plan-item')).toHaveCount(10)
+  await expect(page.locator('.exercise-list .plan-item')).toHaveCount(25)
   await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true')
 
   // The muscle filter alone also hides non-matching built-ins.
-  await page.getByLabel('Muscle group').selectOption('BICEPS')
+  await page.getByLabel('Muscle', { exact: true }).selectOption('BICEPS')
   await expect(row(page, 'Barbell Bench Press')).toHaveCount(0)
 })
 
@@ -414,7 +414,7 @@ test.describe('technique tooltip', () => {
     const user = await registerViaApi(request, 'extech-hoverkey')
     await openList(page, user, 'en', 'Barbell Bench Press')
 
-    const select = page.getByLabel('Muscle group')
+    const select = page.getByLabel('Muscle', { exact: true })
     await select.focus()
     const panel = row(page, 'Barbell Bench Press').getByRole('tooltip')
     await trigger(page).hover()

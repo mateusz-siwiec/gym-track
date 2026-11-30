@@ -211,8 +211,6 @@
     "scopeLabel": "Show exercises",
     "scopeAll": "All",
     "scopeMine": "Mine",
-    "muscleFilter": "Muscle group",
-    "allMuscles": "All muscle groups",
     "custom": "Custom",
     "noMatches": "No exercises match these filters.",
     "resultCount_one": "{{count}} exercise",

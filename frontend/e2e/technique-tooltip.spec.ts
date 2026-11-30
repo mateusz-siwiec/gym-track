@@ -91,7 +91,7 @@ async function openFirstPanelOnShortList(page: Page, request: APIRequestContext,
   const user = await registerViaApi(request, prefix)
   await login(page, user)
   await page.goto('/exercises')
-  await page.getByLabel('Muscle group').selectOption('LOWER_CHEST')
+  await page.getByLabel('Muscle', { exact: true }).selectOption('LOWER_CHEST')
   const trigger = page.getByRole('button', { name: /^How to do / }).first()
   await expect(trigger).toBeVisible()
   const pageHeight = () => page.evaluate(() => document.documentElement.scrollHeight)

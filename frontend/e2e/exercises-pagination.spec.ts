@@ -3,7 +3,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
 import { API, PASSWORD, auth, registerViaApi } from './helpers.js'
 import type { ApiUser } from './helpers.js'
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 25
 
 async function openList(page: Page, user: ApiUser, lang: 'en' | 'pl' = 'en') {
   await page.addInitScript((l) => localStorage.setItem('gymtrack.lang', l), lang)
@@ -35,7 +35,7 @@ const pager = (page: Page, name = 'Exercise pages') => page.getByRole('navigatio
 const prev = (page: Page, name = 'Previous', nav = 'Exercise pages') => pager(page, nav).getByRole('button', { name, exact: true })
 const next = (page: Page, name = 'Next', nav = 'Exercise pages') => pager(page, nav).getByRole('button', { name, exact: true })
 
-test('the list shows 10 exercises per page and Previous / Next move through the alphabetical pages', async ({
+test('the list shows 25 exercises per page and Previous / Next move through the alphabetical pages', async ({
   page,
   request,
 }) => {
@@ -95,14 +95,21 @@ test('changing the search or a filter returns to page 1, and a short result list
   await next(page).click()
   await expect(pager(page).getByText(`Page 3 of ${pages}`)).toBeVisible()
 
-  // A filter that still leaves more than one page starts again on page 1.
-  await page.getByLabel('Muscle group').selectOption('ADDUCTORS')
+  // A filter that still leaves more than one page (a whole body area) starts again on page 1.
+  await page.getByLabel('Muscle', { exact: true }).selectOption('AREA:LEGS')
+  await expect(pager(page).getByText(/^Page 1 of [2-9]/)).toBeVisible()
+  await expect(rows(page)).toHaveCount(PAGE_SIZE)
+  await next(page).click()
+  await expect(pager(page).getByText(/^Page 2 of /)).toBeVisible()
+
+  // A specific muscle with a short result list drops the pager.
+  await page.getByLabel('Muscle', { exact: true }).selectOption('ADDUCTORS')
   await expect(rows(page).first()).toBeVisible()
   const filteredPages = Math.ceil((await rows(page).count()) / PAGE_SIZE)
   expect(filteredPages).toBe(1)
   await expect(pager(page)).toHaveCount(0)
 
-  await page.getByLabel('Muscle group').selectOption('')
+  await page.getByLabel('Muscle', { exact: true }).selectOption('')
   await expect(pager(page).getByText(new RegExp(`^Page 1 of ${pages}`))).toBeVisible()
 
   await next(page).click()
@@ -115,7 +122,7 @@ test('changing the search or a filter returns to page 1, and a short result list
 
 test('deleting the only row of the last page moves back to the new last page', async ({ page, request }) => {
   const user = await registerViaApi(request, 'expage-clamp')
-  // Built-in exercises are 50 and a custom name starting with "Z" sorts last; make that row the only one on its page.
+  // The built-in catalog is 460 exercises and a custom name starting with "Z" sorts last; make that row the only one on its page.
   const base = await exerciseCount(request, user)
   const needed = PAGE_SIZE - (base % PAGE_SIZE) + 1 // fill the last page up, then one more lands alone on a new page
   const names: string[] = []

@@ -275,31 +275,31 @@ No Flyway migration. `lastLoggedAt` is derived at read time, and the cap is enfo
 
 #### Automated
 
-- [x] 2.1 Unit tests for the muscle match and the picker grouping pass
-- [x] 2.2 The new picker e2e spec passes on the workout page and the plan editor
-- [x] 2.3 The full e2e suite passes with the updated picker specs
-- [x] 2.4 Type check, lint and token check pass
+- [x] 2.1 Unit tests for the muscle match and the picker grouping pass — 308eaed
+- [x] 2.2 The new picker e2e spec passes on the workout page and the plan editor — 308eaed
+- [x] 2.3 The full e2e suite passes with the updated picker specs — 308eaed
+- [x] 2.4 Type check, lint and token check pass — 308eaed
 - [ ] 2.5 The workout-ui visual specs pass against refreshed Windows and Linux baselines
-- [x] 2.6 Backend tests still pass
+- [x] 2.6 Backend tests still pass — 308eaed
 
 #### Manual
 
-- [x] 2.7 The dropdown narrows the list by area and by specific muscle, combines with the text search and keeps the chosen exercise
-- [x] 2.8 Recent shows the last 5 logged exercises after Favourites with no duplicates
-- [x] 2.9 At 375 px width the controls are usable and hover, focus-visible and disabled states look right in light and dark mode
-- [x] 2.10 Polish labels read correctly
+- [x] 2.7 The dropdown narrows the list by area and by specific muscle, combines with the text search and keeps the chosen exercise — 308eaed
+- [x] 2.8 Recent shows the last 5 logged exercises after Favourites with no duplicates — 308eaed
+- [x] 2.9 At 375 px width the controls are usable and hover, focus-visible and disabled states look right in light and dark mode — 308eaed
+- [x] 2.10 Polish labels read correctly — 308eaed
 
 ### Phase 3: Exercises page
 
 #### Automated
 
-- [ ] 3.1 Exercises-page e2e specs pass with 25 per page and the shared dropdown
-- [ ] 3.2 Full e2e, unit and backend suites pass
-- [ ] 3.3 Type check, lint and token check pass
+- [x] 3.1 Exercises-page e2e specs pass with 25 per page and the shared dropdown
+- [x] 3.2 Full e2e, unit and backend suites pass
+- [x] 3.3 Type check, lint and token check pass
 - [ ] 3.4 CI is green on the PR
 
 #### Manual
 
-- [ ] 3.5 The unfiltered list shows 25 per page, the pager works and filtering returns to page 1
-- [ ] 3.6 The Exercises page muscle filter lists only exercises with that primary muscle
-- [ ] 3.7 The final payload and cold-load time are re-measured and recorded in CLAUDE.md
+- [x] 3.5 The unfiltered list shows 25 per page, the pager works and filtering returns to page 1
+- [x] 3.6 The Exercises page muscle filter lists only exercises with that primary muscle
+- [x] 3.7 The final payload and cold-load time are re-measured and recorded in CLAUDE.md

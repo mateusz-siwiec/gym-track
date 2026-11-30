@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { deleteExercise, getExercises, setExerciseFavorite } from '../api/client'
 import type { Exercise } from '../api/client'
+import MuscleFilter from '../components/MuscleFilter'
 import TechniqueTooltip from '../components/TechniqueTooltip'
 import '../styles/page.css'
 import '../styles/workout.css'
@@ -11,19 +12,19 @@ import '../styles/exercises.css'
 import { translateError } from '../utils/errors'
 import type { ErrorInfo } from '../utils/errors'
 import { exerciseName, matchesExerciseSearch, matchesMuscleFilter, sortExercisesByName } from '../utils/exercises'
-import { MUSCLE_GROUPS, muscleGroupLabel } from '../utils/muscleGroups'
+import { muscleGroupLabel } from '../utils/muscleGroups'
 
-type MuscleFilter = (typeof MUSCLE_GROUPS)[number]
 interface Filters {
   scope: 'all' | 'mine' | 'favorites'
-  muscle: '' | MuscleFilter
+  // '' (all), a muscle group key, or an area value (see `muscleAreaValue`).
+  muscle: string
   search: string
 }
 
 const DEFAULT_FILTERS: Filters = { scope: 'all', muscle: '', search: '' }
 
 // Rows per page.
-const PAGE_SIZE = 10
+const PAGE_SIZE = 25
 
 function StarIcon({ filled }: { filled: boolean }) {
   return (
@@ -216,24 +217,11 @@ export default function ExercisesPage() {
             onChange={(event) => changeFilters((f) => ({ ...f, search: event.target.value }))}
           />
         </div>
-        <div className="field">
-          <label htmlFor="exercise-muscle-filter">{t('exercises.muscleFilter')}</label>
-          <select
-            id="exercise-muscle-filter"
-            className="workout-select"
-            value={filters.muscle}
-            onChange={(event) =>
-              changeFilters((f) => ({ ...f, muscle: event.target.value as Filters['muscle'] }))
-            }
-          >
-            <option value="">{t('exercises.allMuscles')}</option>
-            {MUSCLE_GROUPS.map((group) => (
-              <option key={group} value={group}>
-                {muscleGroupLabel(group)}
-              </option>
-            ))}
-          </select>
-        </div>
+        <MuscleFilter
+          id="exercise-muscle-filter"
+          value={filters.muscle}
+          onChange={(muscle) => changeFilters((f) => ({ ...f, muscle }))}
+        />
         {error && (
           <p role="alert" className="error-text">
             {translateError(error.err, error.key)}

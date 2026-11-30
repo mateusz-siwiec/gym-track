@@ -75,6 +75,19 @@ preferred.
     to avoid an N+1 on `/api/exercises`; keep that when touching the mapping.
   - Several backend tests hard-code the catalog size (`ExerciseSeedTest`, `ExerciseControllerTest`,
     `CustomExerciseControllerTest`: 460, or 461 with one custom exercise). Update them when seeding more exercises.
+  - Browsing the catalog: the Exercises page lists 25 per page (`PAGE_SIZE` in `ExercisesPage.tsx`; 460 built-ins = 19 pages)
+    and filters by muscle through the same `MuscleFilter` dropdown as the picker (areas plus specific muscles, primary muscle
+    only; secondary muscles do not match). `ExercisePicker` (used by `WorkoutPage` and `PlanEditorPage`) groups its list as
+    Favourites, then Recent (up to 5, from `lastLoggedAt`), then Other; each exercise appears once and the selected exercise
+    is always kept in the list.
+  - `ExerciseResponse.lastLoggedAt` is derived per user at read time from logged sets (no migration, no stored column).
+  - `getExercises()` in `frontend/src/api/client.ts` is a shared client cache: 5-minute TTL, each caller gets a copy, a failed
+    fetch is not cached. `invalidateExercises()` runs after `createExercise`, `updateExercise`, `deleteExercise`,
+    `setExerciseFavorite`, `logSet`, `deleteSet`, `deleteWorkout`, and on login/register/logout in `AuthContext`. Any new
+    call that changes exercises or logged sets must invalidate too; callers must treat the returned list as read-only.
+  - Custom exercises are capped at 100 per user (`ExerciseService.MAX_CUSTOM_EXERCISES`; create returns 409
+    `EXERCISE_LIMIT_REACHED`; a soft cap, not enforced against concurrent creates). Payload re-measured with `lastLoggedAt`
+    in the response: `/api/exercises` is ~122.7 KB raw and ~19.2 KB gzipped (`server.compression.enabled=true`), ~30 ms warm locally.
 - Frontend and backend are decoupled: the SPA under `frontend/` talks to the
   backend only via `/api/**` REST calls. There is no server-side templating.
 - Deployment: multi-stage `Dockerfile` (builds with `eclipse-temurin:21-jdk`,

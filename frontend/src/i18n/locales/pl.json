@@ -223,8 +223,6 @@
     "scopeLabel": "Pokaż ćwiczenia",
     "scopeAll": "Wszystkie",
     "scopeMine": "Moje",
-    "muscleFilter": "Partia mięśniowa",
-    "allMuscles": "Wszystkie partie mięśniowe",
     "custom": "Własne",
     "noMatches": "Brak ćwiczeń pasujących do filtrów.",
     "resultCount_one": "{{count}} ćwiczenie",

@@ -148,6 +148,7 @@ export interface Exercise {
   favorite: boolean
   weightMode: WeightMode
   measure: Measure
+  lastLoggedAt: string | null
 }
 
 export interface WorkoutSet {
@@ -188,9 +189,30 @@ export interface ProgressionPoint {
   value: number
 }
 
+const EXERCISES_TTL_MS = 5 * 60 * 1000
+
+let exercisesCache: { promise: Promise<Exercise[]>; expiresAt: number } | null = null
+
+/**
+ * The visible exercise list, shared in memory so pages stop refetching it. Callers get a copy and
+ * cannot mutate the cache. A rejected fetch is not cached; entries expire after 5 minutes.
+ */
 export async function getExercises(): Promise<Exercise[]> {
-  const res = await authFetch('/api/exercises')
-  return res.json()
+  if (!exercisesCache || exercisesCache.expiresAt <= Date.now()) {
+    const promise = authFetch('/api/exercises').then((res) => res.json() as Promise<Exercise[]>)
+    const entry = { promise, expiresAt: Date.now() + EXERCISES_TTL_MS }
+    exercisesCache = entry
+    promise.catch(() => {
+      if (exercisesCache === entry) exercisesCache = null
+    })
+  }
+  const list = await exercisesCache.promise
+  return list.map((e) => ({ ...e, secondaryMuscleGroups: [...e.secondaryMuscleGroups] }))
+}
+
+/** Drops the cached exercise list; call after anything that changes it or the per-user fields on it. */
+export function invalidateExercises(): void {
+  exercisesCache = null
 }
 
 export interface CreateExerciseInput {
@@ -207,6 +229,7 @@ export async function createExercise(input: CreateExerciseInput): Promise<Exerci
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
   })
+  invalidateExercises()
   return res.json()
 }
 
@@ -216,17 +239,20 @@ export async function updateExercise(id: string, input: CreateExerciseInput): Pr
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
   })
+  invalidateExercises()
   return res.json()
 }
 
 /** Resolves on 204 No Content; there is no body to parse. */
 export async function deleteExercise(id: string): Promise<void> {
   await authFetch(`/api/exercises/${id}`, { method: 'DELETE' })
+  invalidateExercises()
 }
 
 /** Idempotent: PUT marks the exercise as a favourite, DELETE clears it. Resolves on 204 No Content. */
 export async function setExerciseFavorite(id: string, favorite: boolean): Promise<void> {
   await authFetch(`/api/exercises/${id}/favorite`, { method: favorite ? 'PUT' : 'DELETE' })
+  invalidateExercises()
 }
 
 export async function startSession(planId?: string): Promise<WorkoutSession> {
@@ -259,11 +285,13 @@ export async function logSet(sessionId: string, input: LogSetInput): Promise<Wor
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
   })
+  invalidateExercises()
   return res.json()
 }
 
 export async function deleteSet(sessionId: string, setId: string): Promise<void> {
   await authFetch(`/api/workout-sessions/${sessionId}/sets/${setId}`, { method: 'DELETE' })
+  invalidateExercises()
 }
 
 export async function getProgression(exerciseId: string): Promise<ProgressionPoint[]> {
@@ -469,6 +497,7 @@ export async function updatePlan(id: string, input: PlanInput): Promise<Plan> {
 /** Deletes a workout together with its sets. Resolves on 204 No Content. */
 export async function deleteWorkout(id: string): Promise<void> {
   await authFetch(`/api/workout-sessions/${id}`, { method: 'DELETE' })
+  invalidateExercises()
 }
 
 /** Resolves on 204 No Content; there is no body to parse. */

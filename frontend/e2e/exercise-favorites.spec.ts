@@ -29,7 +29,7 @@ function row(page: Page, name: string) {
   return page.getByRole('listitem').filter({ hasText: new RegExp('^' + escaped) })
 }
 
-// The list shows 10 exercises per page, so a row is reached through the search box.
+// The list shows 25 exercises per page, so a row is reached through the search box.
 async function find(page: Page, text: string) {
   await page.getByLabel('Search exercises').fill(text)
 }
@@ -41,7 +41,7 @@ function star(page: Page, name: string, lang: 'en' | 'pl' = 'en') {
   })
 }
 
-/** The list shows 10 exercises per page, so a test that needs a specific row passes its name as `search`. */
+/** The list shows 25 exercises per page, so a test that needs a specific row passes its name as `search`. */
 async function openList(page: Page, user: ApiUser, lang: 'en' | 'pl' = 'en', search?: string) {
   await login(page, user)
   if (lang === 'pl') await page.evaluate(() => localStorage.setItem('gymtrack.lang', 'pl'))
@@ -144,7 +144,7 @@ test('search narrows the list ignoring case and accents, combines with other fil
   await expect(page.getByRole('navigation', { name: 'Exercise pages' })).toBeVisible()
 
   // Search combines with the muscle filter.
-  await page.getByLabel('Muscle group').selectOption('BICEPS')
+  await page.getByLabel('Muscle', { exact: true }).selectOption('BICEPS')
   await search.fill('bench press')
   await expect(page.getByText('No exercises match these filters.')).toBeVisible()
 })

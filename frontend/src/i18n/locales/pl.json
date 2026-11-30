@@ -223,8 +223,6 @@
     "scopeLabel": "Pokaż ćwiczenia",
     "scopeAll": "Wszystkie",
     "scopeMine": "Moje",
-    "muscleFilter": "Partia mięśniowa",
-    "allMuscles": "Wszystkie partie mięśniowe",
     "custom": "Własne",
     "noMatches": "Brak ćwiczeń pasujących do filtrów.",
     "resultCount_one": "{{count}} ćwiczenie",
@@ -259,6 +257,7 @@
       "filterLabel": "Filtruj po nazwie",
       "favorites": "Ulubione",
       "others": "Pozostałe ćwiczenia",
+      "recent": "Ostatnie",
       "noMatches": "Brak ćwiczeń pasujących do wyszukiwania."
     },
     "techniqueLabel": "Jak wykonać: {{name}}",
@@ -793,6 +792,11 @@
       "useLabel": "Użyj: {{name}}"
     }
   },
+  "muscleSelect": {
+    "label": "Mięsień",
+    "all": "Wszystkie mięśnie",
+    "allOfArea": "Całość: {{area}}"
+  },
   "muscleStats": {
     "title": "Serie na partie mięśniowe",
     "back": "Wróć do pulpitu",
@@ -1036,6 +1040,7 @@
     "EMAIL_ALREADY_EXISTS": "Konto z tym adresem e-mail już istnieje.",
     "INVALID_CREDENTIALS": "Nieprawidłowy e-mail lub hasło.",
     "EXERCISE_NAME_TAKEN": "Masz już ćwiczenie o tej nazwie.",
+    "EXERCISE_LIMIT_REACHED": "Możesz mieć maksymalnie 100 własnych ćwiczeń. Usuń jedno, aby dodać kolejne.",
     "EXERCISE_IN_USE": "To ćwiczenie jest używane w planie lub treningu i nie można go usunąć.",
     "WORKOUT_ALREADY_ACTIVE": "Trening jest już w toku.",
     "WORKOUT_ENDED": "Ten trening został już zakończony.",

@@ -14,6 +14,15 @@ public interface WorkoutSetRepository extends JpaRepository<WorkoutSet, UUID> {
 
 	boolean existsByExerciseId(UUID exerciseId);
 
+	/** Newest set time per exercise over all of the user's sessions, including one still in progress. */
+	@Query("""
+			select new com.example.gymtrack.workout.ExerciseLastLogged(s.exerciseId, max(s.loggedAt))
+			from WorkoutSet s
+			where s.session.userId = :userId
+			group by s.exerciseId
+			""")
+	List<ExerciseLastLogged> findLastLoggedByUser(@Param("userId") UUID userId);
+
 	List<WorkoutSet> findBySessionIdOrderByLoggedAtAscIdAsc(UUID sessionId);
 
 	Optional<WorkoutSet> findByIdAndSessionId(UUID id, UUID sessionId);

@@ -211,8 +211,6 @@
     "scopeLabel": "Show exercises",
     "scopeAll": "All",
     "scopeMine": "Mine",
-    "muscleFilter": "Muscle group",
-    "allMuscles": "All muscle groups",
     "custom": "Custom",
     "noMatches": "No exercises match these filters.",
     "resultCount_one": "{{count}} exercise",
@@ -245,6 +243,7 @@
       "filterLabel": "Filter by name",
       "favorites": "Favourites",
       "others": "Other exercises",
+      "recent": "Recent",
       "noMatches": "No exercises match your search."
     },
     "techniqueLabel": "How to do {{name}}",
@@ -775,6 +774,11 @@
       "useLabel": "Use {{name}}"
     }
   },
+  "muscleSelect": {
+    "label": "Muscle",
+    "all": "All muscles",
+    "allOfArea": "All: {{area}}"
+  },
   "muscleStats": {
     "title": "Sets per muscle group",
     "back": "Back to dashboard",
@@ -1006,6 +1010,7 @@
     "EMAIL_ALREADY_EXISTS": "An account with this email already exists.",
     "INVALID_CREDENTIALS": "Invalid email or password.",
     "EXERCISE_NAME_TAKEN": "You already have an exercise with this name.",
+    "EXERCISE_LIMIT_REACHED": "You can have at most 100 custom exercises. Delete one to add another.",
     "EXERCISE_IN_USE": "This exercise is used in a plan or a workout and cannot be deleted.",
     "WORKOUT_ALREADY_ACTIVE": "A workout is already in progress.",
     "WORKOUT_ENDED": "This workout has already ended.",

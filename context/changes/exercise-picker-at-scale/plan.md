@@ -293,13 +293,13 @@ No Flyway migration. `lastLoggedAt` is derived at read time, and the cap is enfo
 
 #### Automated
 
-- [x] 3.1 Exercises-page e2e specs pass with 25 per page and the shared dropdown
-- [x] 3.2 Full e2e, unit and backend suites pass
-- [x] 3.3 Type check, lint and token check pass
+- [x] 3.1 Exercises-page e2e specs pass with 25 per page and the shared dropdown — 0b9d9a9
+- [x] 3.2 Full e2e, unit and backend suites pass — 0b9d9a9
+- [x] 3.3 Type check, lint and token check pass — 0b9d9a9
 - [ ] 3.4 CI is green on the PR
 
 #### Manual
 
-- [x] 3.5 The unfiltered list shows 25 per page, the pager works and filtering returns to page 1
-- [x] 3.6 The Exercises page muscle filter lists only exercises with that primary muscle
-- [x] 3.7 The final payload and cold-load time are re-measured and recorded in CLAUDE.md
+- [x] 3.5 The unfiltered list shows 25 per page, the pager works and filtering returns to page 1 — 0b9d9a9
+- [x] 3.6 The Exercises page muscle filter lists only exercises with that primary muscle — 0b9d9a9
+- [x] 3.7 The final payload and cold-load time are re-measured and recorded in CLAUDE.md — 0b9d9a9

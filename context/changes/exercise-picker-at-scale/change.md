@@ -1,7 +1,7 @@
 ---
 change_id: exercise-picker-at-scale
 title: Exercise picker UX and performance for a 460-exercise catalog
-status: implemented
+status: impl_reviewed
 created: 2026-11-29
 updated: 2026-11-30
 archived_at: null

@@ -4,6 +4,7 @@ import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -159,6 +160,34 @@ class ExerciseListFeaturesTest {
 		assertNull(lastLoggedOf(json, unlogged));
 		assertInstant(json, logged, newest.getLoggedAt());
 		assertInstant(json, inProgress, activeSet.getLoggedAt());
+	}
+
+	@Test
+	void updateReturnsTheCallersLastLoggedAtForThatExerciseOnly() throws Exception {
+		User owner = newUser();
+		String token = bearer(owner);
+		String name = "Updated " + System.nanoTime();
+		UUID id = createdId(token, name);
+		UUID untouched = createdId(token, "Untouched " + System.nanoTime());
+
+		WorkoutSession session = new WorkoutSession(owner.getId());
+		session.end();
+		session = sessionRepository.save(session);
+		setRepository.save(new WorkoutSet(session, id, 8, new BigDecimal("20.0")));
+		WorkoutSet newest = setRepository.save(new WorkoutSet(session, id, 8, new BigDecimal("22.5")));
+		setRepository.save(new WorkoutSet(session, untouched, 5, new BigDecimal("10.0")));
+
+		String json = mockMvc.perform(put("/api/exercises/" + id).header(HttpHeaders.AUTHORIZATION, token)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"name\":\"" + name + "\",\"primaryMuscleGroup\":\"BICEPS\",\"secondaryMuscleGroups\":[]}"))
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+
+		String lastLoggedAt = JsonPath.read(json, "$.lastLoggedAt");
+		long nanosApart = java.time.Duration.between(newest.getLoggedAt(), Instant.parse(lastLoggedAt)).abs().toNanos();
+		org.junit.jupiter.api.Assertions.assertTrue(nanosApart <= 1000, "lastLoggedAt differs by " + nanosApart + " ns");
 	}
 
 	private static void assertInstant(String json, UUID id, Instant expected) {

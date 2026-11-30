@@ -137,7 +137,7 @@ public class ExerciseService {
 			exercise.update(name, request.primaryMuscleGroup(), request.secondaryMuscleGroups(),
 					request.weightMode(), request.measure());
 			Exercise saved = exerciseRepository.saveAndFlush(exercise);
-			Instant lastLogged = lastLoggedByExercise(userId).get(id);
+			Instant lastLogged = workoutSetRepository.findLastLoggedAt(userId, id);
 			return ExerciseResponse.from(saved, favoriteRepository.findExerciseIdsByUserId(userId).contains(id),
 					lastLogged);
 		}

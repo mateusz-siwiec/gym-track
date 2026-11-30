@@ -279,7 +279,7 @@ No Flyway migration. `lastLoggedAt` is derived at read time, and the cap is enfo
 - [x] 2.2 The new picker e2e spec passes on the workout page and the plan editor — 308eaed
 - [x] 2.3 The full e2e suite passes with the updated picker specs — 308eaed
 - [x] 2.4 Type check, lint and token check pass — 308eaed
-- [ ] 2.5 The workout-ui visual specs pass against refreshed Windows and Linux baselines
+- [x] 2.5 The workout-ui visual specs pass against refreshed Windows and Linux baselines — d8a9380
 - [x] 2.6 Backend tests still pass — 308eaed
 
 #### Manual
@@ -296,7 +296,7 @@ No Flyway migration. `lastLoggedAt` is derived at read time, and the cap is enfo
 - [x] 3.1 Exercises-page e2e specs pass with 25 per page and the shared dropdown — 0b9d9a9
 - [x] 3.2 Full e2e, unit and backend suites pass — 0b9d9a9
 - [x] 3.3 Type check, lint and token check pass — 0b9d9a9
-- [ ] 3.4 CI is green on the PR
+- [x] 3.4 CI is green on the PR — d8a9380
 
 #### Manual
 

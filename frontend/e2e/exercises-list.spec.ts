@@ -55,7 +55,7 @@ test('the list shows built-in and custom exercises, with a Custom tag on the cus
   await expect(row(page, 'Barbell Bench Press').getByRole('button', { name: /^Delete/ })).toHaveCount(0)
 })
 
-test('Mine hides built-in exercises and the muscle filter matches primary or secondary groups', async ({
+test('Mine hides built-in exercises and the muscle filter matches the primary group only', async ({
   page,
   request,
 }) => {
@@ -69,9 +69,9 @@ test('Mine hides built-in exercises and the muscle filter matches primary or sec
   await expect(row(page, name)).toBeVisible()
   await expect(row(page, 'Barbell Bench Press')).toHaveCount(0)
 
-  // Secondary match: the custom exercise has ABS as a secondary group.
+  // The custom exercise has ABS only as a secondary group, so that filter does not list it.
   await page.getByLabel('Muscle group').selectOption('ABS')
-  await expect(row(page, name)).toBeVisible()
+  await expect(row(page, name)).toHaveCount(0)
   // Primary match.
   await page.getByLabel('Muscle group').selectOption('BICEPS')
   await expect(row(page, name)).toBeVisible()

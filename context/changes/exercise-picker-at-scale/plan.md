@@ -16,7 +16,7 @@ The catalog grew from 50 to 460 exercises, but the picker, the list endpoint and
 
 ## Desired End State
 
-On the workout page and the plan editor, the picker has a "Muscle group" dropdown (default "All muscles") listing the six body areas, each with an "all of this area" entry and its specific muscles. It filters by primary muscle, combines with the text search, and never drops the currently selected exercise. Favourites come first, then up to five Recent exercises, then the rest; each exercise appears once. Opening any page that needs exercises costs one compressed request per cache window instead of 113 KB each time. A user cannot create a 101st custom exercise and gets a clear message in English and Polish. The Exercises page shows 25 per page and uses the same grouped muscle dropdown (matching primary or secondary).
+On the workout page and the plan editor, the picker has a "Muscle group" dropdown (default "All muscles") listing the six body areas, each with an "all of this area" entry and its specific muscles. It filters by primary muscle, combines with the text search, and never drops the currently selected exercise. Favourites come first, then up to five Recent exercises, then the rest; each exercise appears once. Opening any page that needs exercises costs one compressed request per cache window instead of 113 KB each time. A user cannot create a 101st custom exercise and gets a clear message in English and Polish. The Exercises page shows 25 per page and uses the same grouped muscle dropdown (matching the primary muscle only).
 
 Verified by: backend, unit and e2e suites green in CI; the manual checks listed per phase; and a re-measurement of the list payload recorded in `CLAUDE.md`.
 
@@ -123,7 +123,7 @@ Add the grouped muscle filter and the Recent group to the shared picker, so both
 
 **Intent**: One reusable control for choosing a muscle, built from the existing `MUSCLE_PARENTS`, so the picker (this phase) and the Exercises page (phase 3) behave the same.
 
-**Contract**: A labelled native `<select>` whose first option is "All muscles"; then one `<optgroup>` per body area containing an "all of this area" option followed by that area's specific muscles. Value is a string: empty for all, a muscle group key, or an area key prefixed so it cannot collide with a muscle key. A pure helper in `utils/exercises.ts` matches an exercise against a filter value with an option to include secondary muscles (picker: primary only; Exercises page: primary or secondary). Styling uses the existing `.field` and `.workout-select` classes and design tokens only.
+**Contract**: A labelled native `<select>` whose first option is "All muscles"; then one `<optgroup>` per body area containing an "all of this area" option followed by that area's specific muscles. Value is a string: empty for all, a muscle group key, or an area key prefixed so it cannot collide with a muscle key. A pure helper in `utils/exercises.ts` matches an exercise's primary muscle against a filter value (secondary muscles never match, in the picker and on the Exercises page). Styling uses the existing `.field` and `.workout-select` classes and design tokens only.
 
 #### 2. Filter and Recent in the picker
 
@@ -185,7 +185,7 @@ Make browsing the full catalog less tedious and unify the muscle filter with the
 
 **Intent**: Cut the page count and drop the second, flat muscle filter.
 
-**Contract**: `PAGE_SIZE` becomes 25. The flat 20-item select is replaced by `MuscleFilter` matching primary or secondary muscles; the filter state accepts the area values; "Clear filters" and returning to page 1 on any filter change keep working.
+**Contract**: `PAGE_SIZE` becomes 25. The flat 20-item select is replaced by `MuscleFilter` matching the primary muscle only (decided during phase 2: secondary muscles no longer match); the filter state accepts the area values; "Clear filters" and returning to page 1 on any filter change keep working.
 
 #### 2. Specs and documentation
 
@@ -207,7 +207,7 @@ Make browsing the full catalog less tedious and unify the muscle filter with the
 #### Manual Verification:
 
 - The unfiltered list shows 25 per page, Previous and Next work, and filtering by area or by a specific muscle returns to page 1
-- A muscle filter on the Exercises page still finds exercises that work the muscle only as a secondary one
+- A muscle filter on the Exercises page lists only exercises whose primary muscle matches (none that work it only as a secondary one)
 - The final `/api/exercises` payload and cold-load time are re-measured and the numbers are recorded in `CLAUDE.md`
 
 ---
@@ -216,7 +216,7 @@ Make browsing the full catalog less tedious and unify the muscle filter with the
 
 ### Unit Tests:
 
-- Muscle-match helper: all muscles, an area, a specific muscle, primary-only versus primary-or-secondary
+- Muscle-match helper: all muscles, an area, a specific muscle, primary-only (secondary never matches)
 - Picker grouping: favourites win over recent, at most 5 recent, ties by name, each exercise once, selected exercise retained, flat list when no favourites and no logs
 - Exercise cache: single fetch, invalidation, expiry, failed fetch not cached, cleared on logout
 
@@ -257,37 +257,37 @@ No Flyway migration. `lastLoggedAt` is derived at read time, and the cap is enfo
 
 #### Automated
 
-- [x] 1.1 Backend tests pass, including the new cap, last-logged and compression tests
-- [x] 1.2 A gzip request to /api/exercises is answered with Content-Encoding gzip
-- [x] 1.3 The 101st custom exercise is rejected with 409 EXERCISE_LIMIT_REACHED, other users and deleted slots unaffected
-- [x] 1.4 lastLoggedAt is the newest set time per exercise for the caller only, null when never logged
-- [ ] 1.5 Cache unit tests pass (single fetch, invalidation, failed fetch not cached, cleared on logout)
-- [x] 1.6 Type check, lint and token check pass
-- [x] 1.7 The e2e suite, including data-isolation, stays green
+- [x] 1.1 Backend tests pass, including the new cap, last-logged and compression tests — 582bbe4
+- [x] 1.2 A gzip request to /api/exercises is answered with Content-Encoding gzip — 582bbe4
+- [x] 1.3 The 101st custom exercise is rejected with 409 EXERCISE_LIMIT_REACHED, other users and deleted slots unaffected — 582bbe4
+- [x] 1.4 lastLoggedAt is the newest set time per exercise for the caller only, null when never logged — 582bbe4
+- [x] 1.5 Cache unit tests pass (single fetch, invalidation, failed fetch not cached, cleared on logout) — 582bbe4
+- [x] 1.6 Type check, lint and token check pass — 582bbe4
+- [x] 1.7 The e2e suite, including data-isolation, stays green — 582bbe4
 
 #### Manual
 
-- [x] 1.8 The 101st custom exercise shows the limit message in English and Polish, and deleting one lets the next create succeed
-- [x] 1.9 /api/exercises is gzip-compressed (about 19 KB) and moving between pages does not refetch within the cache window
-- [x] 1.10 After starring an exercise or logging a set the next page shows the new state
+- [x] 1.8 The 101st custom exercise shows the limit message in English and Polish, and deleting one lets the next create succeed — 582bbe4
+- [x] 1.9 /api/exercises is gzip-compressed (about 19 KB) and moving between pages does not refetch within the cache window — 582bbe4
+- [x] 1.10 After starring an exercise or logging a set the next page shows the new state — 582bbe4
 
 ### Phase 2: Picker filter and Recent group
 
 #### Automated
 
-- [ ] 2.1 Unit tests for the muscle match and the picker grouping pass
-- [ ] 2.2 The new picker e2e spec passes on the workout page and the plan editor
-- [ ] 2.3 The full e2e suite passes with the updated picker specs
-- [ ] 2.4 Type check, lint and token check pass
+- [x] 2.1 Unit tests for the muscle match and the picker grouping pass
+- [x] 2.2 The new picker e2e spec passes on the workout page and the plan editor
+- [x] 2.3 The full e2e suite passes with the updated picker specs
+- [x] 2.4 Type check, lint and token check pass
 - [ ] 2.5 The workout-ui visual specs pass against refreshed Windows and Linux baselines
-- [ ] 2.6 Backend tests still pass
+- [x] 2.6 Backend tests still pass
 
 #### Manual
 
-- [ ] 2.7 The dropdown narrows the list by area and by specific muscle, combines with the text search and keeps the chosen exercise
-- [ ] 2.8 Recent shows the last 5 logged exercises after Favourites with no duplicates
-- [ ] 2.9 At 375 px width the controls are usable and hover, focus-visible and disabled states look right in light and dark mode
-- [ ] 2.10 Polish labels read correctly
+- [x] 2.7 The dropdown narrows the list by area and by specific muscle, combines with the text search and keeps the chosen exercise
+- [x] 2.8 Recent shows the last 5 logged exercises after Favourites with no duplicates
+- [x] 2.9 At 375 px width the controls are usable and hover, focus-visible and disabled states look right in light and dark mode
+- [x] 2.10 Polish labels read correctly
 
 ### Phase 3: Exercises page
 
@@ -301,5 +301,5 @@ No Flyway migration. `lastLoggedAt` is derived at read time, and the cap is enfo
 #### Manual
 
 - [ ] 3.5 The unfiltered list shows 25 per page, the pager works and filtering returns to page 1
-- [ ] 3.6 The Exercises page muscle filter still finds exercises that work the muscle only as a secondary one
+- [ ] 3.6 The Exercises page muscle filter lists only exercises with that primary muscle
 - [ ] 3.7 The final payload and cold-load time are re-measured and recorded in CLAUDE.md

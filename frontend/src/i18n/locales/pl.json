@@ -259,6 +259,7 @@
       "filterLabel": "Filtruj po nazwie",
       "favorites": "Ulubione",
       "others": "Pozostałe ćwiczenia",
+      "recent": "Ostatnie",
       "noMatches": "Brak ćwiczeń pasujących do wyszukiwania."
     },
     "techniqueLabel": "Jak wykonać: {{name}}",
@@ -792,6 +793,11 @@
       "useThis": "Użyj",
       "useLabel": "Użyj: {{name}}"
     }
+  },
+  "muscleSelect": {
+    "label": "Mięsień",
+    "all": "Wszystkie mięśnie",
+    "allOfArea": "Całość: {{area}}"
   },
   "muscleStats": {
     "title": "Serie na partie mięśniowe",

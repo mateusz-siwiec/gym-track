@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Exercise } from '../api/client'
-import { exerciseName, matchesExerciseSearch, sortExercisesByName } from '../utils/exercises'
+import { exerciseName, groupPickerExercises, matchesExerciseSearch, matchesMuscleFilter } from '../utils/exercises'
 import { muscleGroupLabel } from '../utils/muscleGroups'
+import MuscleFilter from './MuscleFilter'
 
 interface ExercisePickerProps {
   exercises: Exercise[]
@@ -18,33 +19,47 @@ function ExerciseOption({ exercise }: { exercise: Exercise }) {
   )
 }
 
+function ExerciseGroup({ label, items }: { label: string; items: Exercise[] }) {
+  if (items.length === 0) return null
+  return (
+    <optgroup label={label}>
+      {items.map((exercise) => (
+        <ExerciseOption key={exercise.id} exercise={exercise} />
+      ))}
+    </optgroup>
+  )
+}
+
 export default function ExercisePicker({ exercises, selectedId, onChange }: ExercisePickerProps) {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
+  const [muscle, setMuscle] = useState('')
 
   const matchedIds = new Set(
-    exercises.filter((exercise) => matchesExerciseSearch(exercise, query)).map((exercise) => exercise.id),
+    exercises
+      .filter((exercise) => matchesExerciseSearch(exercise, query) && matchesMuscleFilter(exercise, muscle))
+      .map((exercise) => exercise.id),
   )
   const matchCount = matchedIds.size
   // The selected exercise stays listed even when it does not match, so the controlled select keeps its value.
-  const visible = sortExercisesByName(
-    exercises.filter((exercise) => exercise.id === selectedId || matchedIds.has(exercise.id)),
-  )
-  const hasFavorites = exercises.some((exercise) => exercise.favorite)
-  const favorites = visible.filter((exercise) => exercise.favorite)
-  const others = visible.filter((exercise) => !exercise.favorite)
+  const listed = exercises.filter((exercise) => exercise.id === selectedId || matchedIds.has(exercise.id))
+  const { flat, favorites, recent, others } = groupPickerExercises(exercises, listed, matchedIds)
+  const filtering = query.trim() !== '' || muscle !== ''
 
   return (
     <div className="exercise-picker">
-      <div className="field">
-        <label htmlFor="exercise-search">{t('exercises.picker.filterLabel')}</label>
-        <input
-          id="exercise-search"
-          type="search"
-          autoComplete="off"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
+      <div className="exercise-picker-filters">
+        <div className="field">
+          <label htmlFor="exercise-search">{t('exercises.picker.filterLabel')}</label>
+          <input
+            id="exercise-search"
+            type="search"
+            autoComplete="off"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </div>
+        <MuscleFilter id="exercise-muscle" value={muscle} onChange={setMuscle} />
       </div>
       <div className="field">
         <label htmlFor="exercise-select">{t('exercises.picker.label')}</label>
@@ -57,29 +72,18 @@ export default function ExercisePicker({ exercises, selectedId, onChange }: Exer
           <option value="" disabled>
             {t('exercises.picker.choose')}
           </option>
-          {hasFavorites ? (
-            <>
-              {favorites.length > 0 && (
-                <optgroup label={t('exercises.picker.favorites')}>
-                  {favorites.map((exercise) => (
-                    <ExerciseOption key={exercise.id} exercise={exercise} />
-                  ))}
-                </optgroup>
-              )}
-              {others.length > 0 && (
-                <optgroup label={t('exercises.picker.others')}>
-                  {others.map((exercise) => (
-                    <ExerciseOption key={exercise.id} exercise={exercise} />
-                  ))}
-                </optgroup>
-              )}
-            </>
+          {flat ? (
+            others.map((exercise) => <ExerciseOption key={exercise.id} exercise={exercise} />)
           ) : (
-            visible.map((exercise) => <ExerciseOption key={exercise.id} exercise={exercise} />)
+            <>
+              <ExerciseGroup label={t('exercises.picker.favorites')} items={favorites} />
+              <ExerciseGroup label={t('exercises.picker.recent')} items={recent} />
+              <ExerciseGroup label={t('exercises.picker.others')} items={others} />
+            </>
           )}
         </select>
         <p className="page-subtext exercise-picker-hint" aria-live="polite">
-          {query.trim() !== '' && matchCount === 0 ? t('exercises.picker.noMatches') : ''}
+          {filtering && matchCount === 0 ? t('exercises.picker.noMatches') : ''}
         </p>
       </div>
     </div>

@@ -10,7 +10,7 @@ import '../styles/plans.css'
 import '../styles/exercises.css'
 import { translateError } from '../utils/errors'
 import type { ErrorInfo } from '../utils/errors'
-import { exerciseName, matchesExerciseSearch, sortExercisesByName } from '../utils/exercises'
+import { exerciseName, matchesExerciseSearch, matchesMuscleFilter, sortExercisesByName } from '../utils/exercises'
 import { MUSCLE_GROUPS, muscleGroupLabel } from '../utils/muscleGroups'
 
 type MuscleFilter = (typeof MUSCLE_GROUPS)[number]
@@ -152,9 +152,7 @@ export default function ExercisesPage() {
       (e) =>
         (filters.scope === 'all' ||
           (filters.scope === 'mine' ? e.custom : e.favorite)) &&
-        (filters.muscle === '' ||
-          e.primaryMuscleGroup === filters.muscle ||
-          e.secondaryMuscleGroups.includes(filters.muscle)) &&
+        matchesMuscleFilter(e, filters.muscle) &&
         matchesExerciseSearch(e, filters.search),
     ),
   )

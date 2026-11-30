@@ -245,6 +245,7 @@
       "filterLabel": "Filter by name",
       "favorites": "Favourites",
       "others": "Other exercises",
+      "recent": "Recent",
       "noMatches": "No exercises match your search."
     },
     "techniqueLabel": "How to do {{name}}",
@@ -774,6 +775,11 @@
       "useThis": "Use this",
       "useLabel": "Use {{name}}"
     }
+  },
+  "muscleSelect": {
+    "label": "Muscle",
+    "all": "All muscles",
+    "allOfArea": "All: {{area}}"
   },
   "muscleStats": {
     "title": "Sets per muscle group",

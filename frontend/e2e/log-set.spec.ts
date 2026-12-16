@@ -1,16 +1,13 @@
 import { expect, test } from '@playwright/test'
+import { registerViaUi, uniqueEmail } from './helpers.js'
 
-test('register, log a set in a workout, and see it in history', async ({ page }) => {
+test('register, log a set in a workout, and see it in history', async ({ page, request }) => {
   await page.addInitScript(() => {
     localStorage.setItem('gymtrack.lang', 'en')
   })
 
   // Register a brand new user.
-  await page.goto('/register')
-  await page.getByLabel('Email').fill(`e2e-${Date.now()}@example.com`)
-  await page.getByLabel('Password').fill('Passw0rd-e2e!')
-  await page.getByRole('button', { name: 'Register', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
+  await registerViaUi(page, request, uniqueEmail('e2e'))
 
   // Start a free-form workout.
   await page.goto('/workout')

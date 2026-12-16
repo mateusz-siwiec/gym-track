@@ -464,26 +464,26 @@ V22 tylko dodaje kolumny z DEFAULT i tabelę, więc stary kod działa na nowym s
 
 #### Automated
 
-- [x] 4.1 Build przechodzi: `npm run build`
-- [x] 4.2 Lint przechodzi: `npm run lint`
-- [x] 4.3 Testy jednostkowe i i18n przechodzą: `npm test`
-- [x] 4.4 Guard wartości przechodzi: `npm run check:tokens`
+- [x] 4.1 Build przechodzi: `npm run build` — 06abbc6
+- [x] 4.2 Lint przechodzi: `npm run lint` — 06abbc6
+- [x] 4.3 Testy jednostkowe i i18n przechodzą: `npm test` — 06abbc6
+- [x] 4.4 Guard wartości przechodzi: `npm run check:tokens` — 06abbc6
 
 #### Manual
 
-- [x] 4.5 Reset hasła przechodzi w przeglądarce od linku na loginie do zalogowania nowym hasłem
-- [x] 4.6 Z blokadą włączoną ręcznie: rejestracja, "sprawdź skrzynkę", link, hasło, Dashboard
-- [x] 4.7 Po resecie hasła druga otwarta karta ląduje na `/login` przy następnym żądaniu
-- [x] 4.8 Nowe strony wyglądają spójnie z loginem, po polsku i po angielsku
+- [x] 4.5 Reset hasła przechodzi w przeglądarce od linku na loginie do zalogowania nowym hasłem — 06abbc6
+- [x] 4.6 Z blokadą włączoną ręcznie: rejestracja, "sprawdź skrzynkę", link, hasło, Dashboard — 06abbc6
+- [x] 4.7 Po resecie hasła druga otwarta karta ląduje na `/login` przy następnym żądaniu — 06abbc6
+- [x] 4.8 Nowe strony wyglądają spójnie z loginem, po polsku i po angielsku — 06abbc6
 
 ### Phase 5: E2E
 
 #### Automated
 
-- [ ] 5.1 Nowe specy przechodzą: `npm run test:e2e -- email-auth.spec.ts`
-- [ ] 5.2 Cały suite e2e przechodzi: `npm run test:e2e`
-- [ ] 5.3 Test: bez profilu `local` endpoint `/api/dev/outbox` nie jest dostępny
-- [ ] 5.4 Cały backend przechodzi: `./mvnw test`
+- [x] 5.1 Nowe specy przechodzą: `npm run test:e2e -- email-auth.spec.ts`
+- [x] 5.2 Cały suite e2e przechodzi: `npm run test:e2e`
+- [x] 5.3 Test: bez profilu `local` endpoint `/api/dev/outbox` nie jest dostępny
+- [x] 5.4 Cały backend przechodzi: `./mvnw test`
 
 #### Manual
 

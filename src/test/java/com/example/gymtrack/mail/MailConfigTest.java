@@ -52,6 +52,34 @@ class MailConfigTest {
 		});
 	}
 
+	@ParameterizedTest
+	@ValueSource(strings = {"disabled", "smtp"})
+	void devOutboxDoesNotExistInOtherModesEvenWithTheLocalProfile(String mode) {
+		runner.withUserConfiguration(DevOutboxController.class)
+			.withInitializer(context -> context.getEnvironment().setActiveProfiles("local"))
+			.withPropertyValues(
+				"app.mail.mode=" + mode,
+				"app.mail.username=sender@example.com",
+				"app.mail.password=not-a-real-password",
+				"app.frontend-url=https://app.example.com"
+			).run(context -> assertThat(context).hasNotFailed().doesNotHaveBean(DevOutboxController.class));
+	}
+
+	@Test
+	void devOutboxDoesNotExistWithoutTheLocalProfile() {
+		runner.withUserConfiguration(DevOutboxController.class)
+			.withPropertyValues("app.mail.mode=outbox")
+			.run(context -> assertThat(context).hasNotFailed().doesNotHaveBean(DevOutboxController.class));
+	}
+
+	@Test
+	void devOutboxExistsWithTheLocalProfileInOutboxMode() {
+		runner.withUserConfiguration(DevOutboxController.class)
+			.withInitializer(context -> context.getEnvironment().setActiveProfiles("local"))
+			.withPropertyValues("app.mail.mode=outbox")
+			.run(context -> assertThat(context).hasSingleBean(DevOutboxController.class));
+	}
+
 	@Test
 	void unknownModeRefusesToStart() {
 		runner.withPropertyValues("app.mail.mode=smpt")

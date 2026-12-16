@@ -4,6 +4,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { AuthFeatures, AuthIntro } from '../components/AuthIntro'
+import ResendVerificationButton from '../components/ResendVerificationButton'
 import Topbar from '../components/Topbar'
 import '../styles/page.css'
 import { translateError } from '../utils/errors'
@@ -14,6 +15,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<ErrorInfo | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null)
   const { register } = useAuth()
   const navigate = useNavigate()
   const { t } = useTranslation()
@@ -23,13 +25,47 @@ export default function RegisterPage() {
     setError(null)
     setSubmitting(true)
     try {
-      await register(email, password)
-      navigate('/')
+      const result = await register(email, password)
+      if (result.verificationRequired) {
+        setPassword('')
+        setPendingEmail(result.email)
+      } else {
+        navigate('/')
+      }
     } catch (err) {
       setError({ err, key: 'auth.registrationFailed' })
     } finally {
       setSubmitting(false)
     }
+  }
+
+  if (pendingEmail) {
+    return (
+      <>
+        <Topbar />
+        <div className="page-shell">
+          <div className="auth-stack">
+            <AuthIntro />
+            <main className="page-card">
+              <h1>{t('auth.checkInbox.title')}</h1>
+              <p className="page-subtext">
+                <Trans
+                  i18nKey="auth.checkInbox.body"
+                  values={{ email: pendingEmail }}
+                  components={{ address: <strong /> }}
+                  shouldUnescape
+                />
+              </p>
+              <ResendVerificationButton email={pendingEmail} />
+              <p className="page-switch">
+                <Link to="/login">{t('auth.backToLogin')}</Link>
+              </p>
+            </main>
+            <AuthFeatures />
+          </div>
+        </div>
+      </>
+    )
   }
 
   return (

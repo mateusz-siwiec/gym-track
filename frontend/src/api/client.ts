@@ -1,3 +1,5 @@
+import i18n from '../i18n'
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080'
 
 const TOKEN_STORAGE_KEY = 'gymtrack_token'
@@ -7,6 +9,14 @@ export interface AuthResponse {
   id: string
   email: string
 }
+
+/** Registration on a backend that requires email verification: no session until the address is confirmed. */
+export interface VerificationPendingResponse {
+  email: string
+  verificationRequired: true
+}
+
+export type RegisterResponse = AuthResponse | VerificationPendingResponse
 
 export interface CurrentUser {
   id: string
@@ -83,28 +93,55 @@ export function clearStoredToken(): void {
   invalidateExercises()
 }
 
-export async function register(email: string, password: string): Promise<AuthResponse> {
-  const res = await fetch(`${API_BASE_URL}/api/auth/register`, {
+/**
+ * POST to a public auth endpoint. Deliberately not `authFetch`: a 401 from these (a wrong password) says nothing
+ * about the stored session and must not clear it.
+ */
+async function publicPost(path: string, body: unknown): Promise<Response> {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify(body),
   })
   if (!res.ok) {
     throw await parseError(res)
   }
+  return res
+}
+
+/** Language of the mail the backend may send in response to a request. */
+function mailLang(): string {
+  return i18n.resolvedLanguage ?? i18n.language
+}
+
+export async function register(email: string, password: string): Promise<RegisterResponse> {
+  const res = await publicPost('/api/auth/register', { email, password, lang: mailLang() })
   return res.json()
 }
 
 export async function login(email: string, password: string): Promise<AuthResponse> {
-  const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
-  })
-  if (!res.ok) {
-    throw await parseError(res)
-  }
+  const res = await publicPost('/api/auth/login', { email, password })
   return res.json()
+}
+
+export async function verifyEmail(token: string, password: string): Promise<AuthResponse> {
+  const res = await publicPost('/api/auth/verify-email', { token, password })
+  return res.json()
+}
+
+/** Resolves on 202 with an empty body, whether or not a mail was sent. */
+export async function resendVerification(email: string): Promise<void> {
+  await publicPost('/api/auth/resend-verification', { email, lang: mailLang() })
+}
+
+/** Resolves on 202 with an empty body, whether or not the account exists. */
+export async function forgotPassword(email: string): Promise<void> {
+  await publicPost('/api/auth/forgot-password', { email, lang: mailLang() })
+}
+
+/** Resolves on 204 No Content. */
+export async function resetPassword(token: string, password: string): Promise<void> {
+  await publicPost('/api/auth/reset-password', { token, password })
 }
 
 export async function getMe(token: string): Promise<CurrentUser> {
@@ -118,9 +155,41 @@ export async function getMe(token: string): Promise<CurrentUser> {
 }
 
 /**
+ * Reads the user behind the stored token; null when there is no usable session. The token is dropped only when the
+ * server rejects it (401), so a network failure or a 5xx does not sign the user out. A response that arrives after
+ * the stored token has changed is ignored.
+ */
+export async function restoreSession(): Promise<CurrentUser | null> {
+  const token = getStoredToken()
+  if (!token) {
+    return null
+  }
+  try {
+    const me = await getMe(token)
+    return getStoredToken() === token ? me : null
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401 && getStoredToken() === token) {
+      clearStoredToken()
+    }
+    return null
+  }
+}
+
+const sessionExpiredListeners = new Set<() => void>()
+
+/** Subscribes to the session being rejected by the server during an `authFetch`. Returns the unsubscribe function. */
+export function onSessionExpired(listener: () => void): () => void {
+  sessionExpiredListeners.add(listener)
+  return () => {
+    sessionExpiredListeners.delete(listener)
+  }
+}
+
+/**
  * Generic fetch wrapper for authenticated requests. Reads the stored token
  * from localStorage and attaches it as a Bearer Authorization header.
- * Future slices should use this for any call to a protected endpoint.
+ * Future slices should use this for any call to a protected endpoint. A 401 ends the session, unless the stored
+ * token has changed since the request was made (a late answer to an old token must not sign out a newer one).
  */
 export async function authFetch(path: string, options: RequestInit = {}): Promise<Response> {
   const token = getStoredToken()
@@ -129,6 +198,10 @@ export async function authFetch(path: string, options: RequestInit = {}): Promis
     headers.set('Authorization', `Bearer ${token}`)
   }
   const res = await fetch(`${API_BASE_URL}${path}`, { ...options, headers })
+  if (res.status === 401 && getStoredToken() === token) {
+    clearStoredToken()
+    sessionExpiredListeners.forEach((listener) => listener())
+  }
   if (!res.ok) {
     throw await parseError(res)
   }

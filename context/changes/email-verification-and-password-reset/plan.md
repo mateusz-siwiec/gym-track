@@ -449,32 +449,32 @@ V22 tylko dodaje kolumny z DEFAULT i tabelę, więc stary kod działa na nowym s
 
 #### Automated
 
-- [x] 3.1 Testy z blokadą off: `register` i `login` zachowują się jak przed zmianą, nowe konto jest zweryfikowane
-- [x] 3.2 Testy z blokadą on: `register` bez tokenu, `login` daje 403 po poprawnym haśle i 401 po złym
-- [x] 3.3 Testy `verify-email`: poprawne hasło zwraca działający JWT, złe nie weryfikuje, po 5 złych token jest martwy, link wygasa po 24 h
-- [x] 3.4 Testy `resend-verification`: identyczna odpowiedź dla nieznanego, zweryfikowanego i niezweryfikowanego adresu
-- [x] 3.5 Test: konto niezweryfikowane po resecie hasła jest zweryfikowane i loguje się
-- [x] 3.6 Cały backend przechodzi: `./mvnw test`
+- [x] 3.1 Testy z blokadą off: `register` i `login` zachowują się jak przed zmianą, nowe konto jest zweryfikowane — 9d7a19b
+- [x] 3.2 Testy z blokadą on: `register` bez tokenu, `login` daje 403 po poprawnym haśle i 401 po złym — 9d7a19b
+- [x] 3.3 Testy `verify-email`: poprawne hasło zwraca działający JWT, złe nie weryfikuje, po 5 złych token jest martwy, link wygasa po 24 h — 9d7a19b
+- [x] 3.4 Testy `resend-verification`: identyczna odpowiedź dla nieznanego, zweryfikowanego i niezweryfikowanego adresu — 9d7a19b
+- [x] 3.5 Test: konto niezweryfikowane po resecie hasła jest zweryfikowane i loguje się — 9d7a19b
+- [x] 3.6 Cały backend przechodzi: `./mvnw test` — 9d7a19b
 
 #### Manual
 
-- [x] 3.7 Lokalnie, z blokadą włączoną ręcznie: rejestracja, link z logu, potwierdzenie hasłem, dostęp do `/api/users/me`
+- [x] 3.7 Lokalnie, z blokadą włączoną ręcznie: rejestracja, link z logu, potwierdzenie hasłem, dostęp do `/api/users/me` — 9d7a19b
 
 ### Phase 4: Frontend
 
 #### Automated
 
-- [ ] 4.1 Build przechodzi: `npm run build`
-- [ ] 4.2 Lint przechodzi: `npm run lint`
-- [ ] 4.3 Testy jednostkowe i i18n przechodzą: `npm test`
-- [ ] 4.4 Guard wartości przechodzi: `npm run check:tokens`
+- [x] 4.1 Build przechodzi: `npm run build`
+- [x] 4.2 Lint przechodzi: `npm run lint`
+- [x] 4.3 Testy jednostkowe i i18n przechodzą: `npm test`
+- [x] 4.4 Guard wartości przechodzi: `npm run check:tokens`
 
 #### Manual
 
-- [ ] 4.5 Reset hasła przechodzi w przeglądarce od linku na loginie do zalogowania nowym hasłem
-- [ ] 4.6 Z blokadą włączoną ręcznie: rejestracja, "sprawdź skrzynkę", link, hasło, Dashboard
-- [ ] 4.7 Po resecie hasła druga otwarta karta ląduje na `/login` przy następnym żądaniu
-- [ ] 4.8 Nowe strony wyglądają spójnie z loginem, po polsku i po angielsku
+- [x] 4.5 Reset hasła przechodzi w przeglądarce od linku na loginie do zalogowania nowym hasłem
+- [x] 4.6 Z blokadą włączoną ręcznie: rejestracja, "sprawdź skrzynkę", link, hasło, Dashboard
+- [x] 4.7 Po resecie hasła druga otwarta karta ląduje na `/login` przy następnym żądaniu
+- [x] 4.8 Nowe strony wyglądają spójnie z loginem, po polsku i po angielsku
 
 ### Phase 5: E2E
 

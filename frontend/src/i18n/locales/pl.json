@@ -51,6 +51,48 @@
     "password": "Hasło",
     "noAccount": "Nie masz konta? <authLink>Zarejestruj się</authLink>",
     "haveAccount": "Masz już konto? <authLink>Zaloguj się</authLink>",
+    "backToLogin": "Wróć do logowania",
+    "checkInbox": {
+      "title": "Sprawdź skrzynkę",
+      "body": "Wysłaliśmy link potwierdzający na adres <address>{{email}}</address>. Otwórz go i wpisz swoje hasło, aby aktywować konto. Jeśli nie widzisz wiadomości, sprawdź folder ze spamem."
+    },
+    "resend": {
+      "button": "Wyślij ponownie mail potwierdzający",
+      "sending": "Wysyłanie…",
+      "wait": "Ponowna wysyłka możliwa za {{seconds}} s",
+      "sent": "Jeśli ten adres czeka na potwierdzenie, nowy link jest już w drodze.",
+      "failed": "Nie udało się wysłać żądania. Spróbuj ponownie."
+    },
+    "forgotPassword": {
+      "link": "Nie pamiętam hasła",
+      "title": "Reset hasła",
+      "intro": "Podaj swój adres e-mail, a wyślemy Ci link do ustawienia nowego hasła.",
+      "submit": "Wyślij link",
+      "submitting": "Wysyłanie…",
+      "sent": "Jeśli konto z tym adresem istnieje, wysłaliśmy na nie link do ustawienia nowego hasła. Sprawdź też folder ze spamem.",
+      "failed": "Nie udało się wysłać żądania. Spróbuj ponownie."
+    },
+    "resetPassword": {
+      "title": "Ustaw nowe hasło",
+      "password": "Nowe hasło",
+      "submit": "Ustaw hasło",
+      "submitting": "Zapisywanie…",
+      "failed": "Nie udało się ustawić nowego hasła. Spróbuj ponownie.",
+      "success": "Hasło zostało zmienione. Zaloguj się nowym hasłem.",
+      "invalidLink": "Ten link jest nieprawidłowy lub wygasł.",
+      "requestNew": "Poproś o nowy link"
+    },
+    "verifyEmail": {
+      "title": "Potwierdź adres e-mail",
+      "intro": "Wpisz hasło podane przy rejestracji. Po kilku błędnych próbach link przestanie działać.",
+      "submit": "Potwierdź i zaloguj się",
+      "submitting": "Potwierdzanie…",
+      "failed": "Nie udało się potwierdzić adresu. Spróbuj ponownie.",
+      "wrongPassword": "Nieprawidłowe hasło. Spróbuj ponownie.",
+      "unknownPassword": "Nie znasz hasła? <authLink>Zresetuj je</authLink>",
+      "invalidLink": "Ten link jest nieprawidłowy lub wygasł.",
+      "newLinkHint": "Spróbuj się zalogować: jeśli adres nadal nie jest potwierdzony, poprosisz tam o nowy link."
+    },
     "tagline": "Zapisuj serie. Obserwuj postępy.",
     "features": {
       "logSets": "Zapisuj serie w kilka sekund, prosto na siłowni",

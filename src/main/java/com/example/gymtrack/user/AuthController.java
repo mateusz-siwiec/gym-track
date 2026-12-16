@@ -32,7 +32,7 @@ public class AuthController {
 
 		String passwordHash = passwordEncoder.encode(request.password());
 		User user = userRepository.save(new User(normalizedEmail, passwordHash));
-		String token = jwtService.generateToken(user.getId(), user.getEmail());
+		String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getTokenVersion());
 
 		return ResponseEntity.status(HttpStatus.CREATED)
 			.body(new AuthResponse(token, user.getId(), user.getEmail()));
@@ -49,7 +49,7 @@ public class AuthController {
 			throw new InvalidCredentialsException();
 		}
 
-		String token = jwtService.generateToken(user.getId(), user.getEmail());
+		String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getTokenVersion());
 
 		return ResponseEntity.ok(new AuthResponse(token, user.getId(), user.getEmail()));
 	}

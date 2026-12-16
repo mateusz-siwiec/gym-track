@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 public class JwtService {
 
 	private static final String EMAIL_CLAIM = "email";
+	private static final String VERSION_CLAIM = "ver";
 	private static final String INSECURE_DEFAULT_SECRET = "dev-only-insecure-default-change-me";
 
 	private final SecretKey signingKey;
@@ -42,7 +43,11 @@ public class JwtService {
 	}
 
 	public String generateToken(UUID userId, String email) {
-		return generateToken(userId, email, defaultExpiration);
+		return generateToken(userId, email, 0);
+	}
+
+	public String generateToken(UUID userId, String email, int tokenVersion) {
+		return generateToken(userId, email, tokenVersion, defaultExpiration);
 	}
 
 	/**
@@ -50,11 +55,16 @@ public class JwtService {
 	 * waiting on the real (30-day default) expiration window.
 	 */
 	String generateToken(UUID userId, String email, Duration expiration) {
+		return generateToken(userId, email, 0, expiration);
+	}
+
+	private String generateToken(UUID userId, String email, int tokenVersion, Duration expiration) {
 		Instant now = Instant.now();
 
 		return Jwts.builder()
 			.subject(userId.toString())
 			.claim(EMAIL_CLAIM, email)
+			.claim(VERSION_CLAIM, tokenVersion)
 			.issuedAt(Date.from(now))
 			.expiration(Date.from(now.plus(expiration)))
 			.signWith(signingKey)
@@ -72,7 +82,10 @@ public class JwtService {
 			UUID userId = UUID.fromString(claims.getSubject());
 			String email = claims.get(EMAIL_CLAIM, String.class);
 
-			return Optional.of(new JwtClaims(userId, email));
+			// Tokens issued before the claim existed carry no version and count as version 0.
+			Integer version = claims.get(VERSION_CLAIM, Integer.class);
+
+			return Optional.of(new JwtClaims(userId, email, version == null ? 0 : version));
 		} catch (JwtException | IllegalArgumentException ex) {
 			return Optional.empty();
 		}

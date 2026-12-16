@@ -33,6 +33,12 @@ public class User {
 	@Column(precision = 5, scale = 2)
 	private BigDecimal targetWeightKg;
 
+	@Column(nullable = false)
+	private boolean emailVerified = true;
+
+	@Column(nullable = false)
+	private int tokenVersion;
+
 	protected User() {
 	}
 
@@ -51,6 +57,14 @@ public class User {
 
 	public String getPasswordHash() {
 		return passwordHash;
+	}
+
+	public boolean isEmailVerified() {
+		return emailVerified;
+	}
+
+	public int getTokenVersion() {
+		return tokenVersion;
 	}
 
 	public Instant getCreatedAt() {

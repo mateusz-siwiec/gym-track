@@ -1039,6 +1039,7 @@
     "MALFORMED_BODY": "Nie udało się odczytać żądania. Spróbuj ponownie.",
     "EMAIL_ALREADY_EXISTS": "Konto z tym adresem e-mail już istnieje.",
     "INVALID_CREDENTIALS": "Nieprawidłowy e-mail lub hasło.",
+    "INVALID_OR_EXPIRED_TOKEN": "Ten link jest nieprawidłowy lub wygasł. Poproś o nowy.",
     "EXERCISE_NAME_TAKEN": "Masz już ćwiczenie o tej nazwie.",
     "EXERCISE_LIMIT_REACHED": "Możesz mieć maksymalnie 100 własnych ćwiczeń. Usuń jedno, aby dodać kolejne.",
     "EXERCISE_IN_USE": "To ćwiczenie jest używane w planie lub treningu i nie można go usunąć.",

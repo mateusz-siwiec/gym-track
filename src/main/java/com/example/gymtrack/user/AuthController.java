@@ -16,7 +16,11 @@ public class AuthController {
 	private final PasswordEncoder passwordEncoder;
 	private final JwtService jwtService;
 
-	public AuthController(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+	private final PasswordResetService passwordResetService;
+
+	public AuthController(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService,
+			PasswordResetService passwordResetService) {
+		this.passwordResetService = passwordResetService;
 		this.userRepository = userRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.jwtService = jwtService;
@@ -52,6 +56,19 @@ public class AuthController {
 		String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getTokenVersion());
 
 		return ResponseEntity.ok(new AuthResponse(token, user.getId(), user.getEmail()));
+	}
+
+	/** Always 202 for a valid request, so the response does not reveal whether the account exists. */
+	@PostMapping("/api/auth/forgot-password")
+	public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+		passwordResetService.requestReset(request.email(), request.lang());
+		return ResponseEntity.accepted().build();
+	}
+
+	@PostMapping("/api/auth/reset-password")
+	public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+		passwordResetService.resetPassword(request.token(), request.password());
+		return ResponseEntity.noContent().build();
 	}
 
 }

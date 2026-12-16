@@ -421,29 +421,29 @@ V22 tylko dodaje kolumny z DEFAULT i tabelę, więc stary kod działa na nowym s
 
 #### Automated
 
-- [x] 1.1 Test V22 potwierdza, że istniejące konta są zweryfikowane i mają niezmienione hasła: `./mvnw test -Dtest=EmailVerificationMigrationTest`
-- [x] 1.2 Testy: token ze starą wersją i token usuniętego użytkownika dają 401, token bez claimu `ver` działa przy wersji 0
-- [x] 1.3 Test: zmiana celu tygodniowego nie nadpisuje `password_hash` ani `token_version`
-- [x] 1.4 Cały backend przechodzi: `./mvnw test`
+- [x] 1.1 Test V22 potwierdza, że istniejące konta są zweryfikowane i mają niezmienione hasła: `./mvnw test -Dtest=EmailVerificationMigrationTest` — 2bbd975
+- [x] 1.2 Testy: token ze starą wersją i token usuniętego użytkownika dają 401, token bez claimu `ver` działa przy wersji 0 — 2bbd975
+- [x] 1.3 Test: zmiana celu tygodniowego nie nadpisuje `password_hash` ani `token_version` — 2bbd975
+- [x] 1.4 Cały backend przechodzi: `./mvnw test` — 2bbd975
 
 #### Manual
 
-- [x] 1.5 Połączenie z produkcyjnej maszyny Fly na `smtp.gmail.com:587` zwraca `220`
+- [x] 1.5 Połączenie z produkcyjnej maszyny Fly na `smtp.gmail.com:587` zwraca `220` — 2bbd975
 
 ### Phase 2: Reset hasła (backend)
 
 #### Automated
 
-- [ ] 2.1 Testy resetu: sukces, stare JWT dają 401, stare hasło nie działa, nowe działa
-- [ ] 2.2 Testy tokenów: użyty, wygasły (po 1 h), zastąpiony nowszym i o innym celu są odrzucane
-- [ ] 2.3 Testy limitów: drugi mail w ciągu minuty i szósty w ciągu godziny nie są wysyłane, odpowiedź pozostaje 202
-- [ ] 2.4 Test: nieznany e-mail daje tę samą odpowiedź co znany; błąd SMTP nie zmienia odpowiedzi
-- [ ] 2.5 Cały backend przechodzi: `./mvnw test`
-- [ ] 2.6 Testy kluczy i18n przechodzą: `npm test` w `frontend/`
+- [x] 2.1 Testy resetu: sukces, stare JWT dają 401, stare hasło nie działa, nowe działa
+- [x] 2.2 Testy tokenów: użyty, wygasły (po 1 h), zastąpiony nowszym i o innym celu są odrzucane
+- [x] 2.3 Testy limitów: drugi mail w ciągu minuty i szósty w ciągu godziny nie są wysyłane, odpowiedź pozostaje 202
+- [x] 2.4 Test: nieznany e-mail daje tę samą odpowiedź co znany; błąd SMTP nie zmienia odpowiedzi
+- [x] 2.5 Cały backend przechodzi: `./mvnw test`
+- [x] 2.6 Testy kluczy i18n przechodzą: `npm test` w `frontend/`
 
 #### Manual
 
-- [ ] 2.7 Lokalnie żądanie resetu wypisuje w logu link, którym da się ustawić nowe hasło
+- [x] 2.7 Lokalnie żądanie resetu wypisuje w logu link, którym da się ustawić nowe hasło
 
 ### Phase 3: Weryfikacja e-maila (backend)
 

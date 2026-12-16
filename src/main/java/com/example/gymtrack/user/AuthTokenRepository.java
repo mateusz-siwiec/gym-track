@@ -23,6 +23,23 @@ public interface AuthTokenRepository extends JpaRepository<AuthToken, UUID> {
 			and t.usedAt is null and t.revokedAt is null and t.expiresAt > :now""")
 	int markUsed(@Param("hash") String hash, @Param("purpose") AuthTokenPurpose purpose, @Param("now") Instant now);
 
+	/** Whether {@link #markUsed} would currently succeed. */
+	@Query("""
+		select count(t) > 0 from AuthToken t
+		where t.tokenHash = :hash and t.purpose = :purpose
+			and t.usedAt is null and t.revokedAt is null and t.expiresAt > :now""")
+	boolean isUsable(@Param("hash") String hash, @Param("purpose") AuthTokenPurpose purpose, @Param("now") Instant now);
+
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query("update AuthToken t set t.failedAttempts = t.failedAttempts + 1 where t.tokenHash = :hash")
+	int incrementFailedAttempts(@Param("hash") String hash);
+
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query("""
+		update AuthToken t set t.revokedAt = :now
+		where t.tokenHash = :hash and t.failedAttempts >= :max and t.usedAt is null and t.revokedAt is null""")
+	int revokeIfFailedTooOften(@Param("hash") String hash, @Param("max") int max, @Param("now") Instant now);
+
 	@Modifying(flushAutomatically = true, clearAutomatically = true)
 	@Query("""
 		update AuthToken t set t.revokedAt = :now

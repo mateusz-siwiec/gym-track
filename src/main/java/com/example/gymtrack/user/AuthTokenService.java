@@ -11,6 +11,7 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +27,7 @@ public class AuthTokenService {
 	private static final int TOKEN_BYTES = 32;
 	private static final int MAX_PER_MINUTE = 1;
 	private static final int MAX_PER_HOUR = 5;
+	private static final int MAX_FAILED_ATTEMPTS = 5;
 
 	private final AuthTokenRepository tokenRepository;
 	private final UserRepository userRepository;
@@ -82,6 +84,37 @@ public class AuthTokenService {
 			throw new InvalidOrExpiredTokenException();
 		}
 		return userId;
+	}
+
+	/**
+	 * Like {@link #consume}, but the token is used up only if its owner passes {@code check}. A failed
+	 * check is counted against the token, which is revoked after {@value #MAX_FAILED_ATTEMPTS} of them.
+	 * The user row lock is held throughout, so parallel attempts cannot get past the counter.
+	 *
+	 * <p>The caller's transaction must commit on an empty result, or the failed attempt is lost.
+	 *
+	 * @return the owner as loaded under the lock, or empty when {@code check} failed
+	 * @throws InvalidOrExpiredTokenException if the token is unknown, used, revoked, expired or of another purpose
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public Optional<User> consumeIf(String token, AuthTokenPurpose purpose, Predicate<User> check) {
+		String hash = hash(token);
+		UUID userId = tokenRepository.findUserIdByTokenHash(hash)
+			.orElseThrow(InvalidOrExpiredTokenException::new);
+		User user = userRepository.findWithLockById(userId).orElseThrow(InvalidOrExpiredTokenException::new);
+
+		if (!tokenRepository.isUsable(hash, purpose, clock.instant())) {
+			throw new InvalidOrExpiredTokenException();
+		}
+		if (!check.test(user)) {
+			tokenRepository.incrementFailedAttempts(hash);
+			tokenRepository.revokeIfFailedTooOften(hash, MAX_FAILED_ATTEMPTS, clock.instant());
+			return Optional.empty();
+		}
+		if (tokenRepository.markUsed(hash, purpose, clock.instant()) == 0) {
+			throw new InvalidOrExpiredTokenException();
+		}
+		return Optional.of(user);
 	}
 
 	/** Revokes every outstanding token of the user, whatever its purpose. */

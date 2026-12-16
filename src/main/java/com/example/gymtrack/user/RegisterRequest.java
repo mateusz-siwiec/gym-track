@@ -12,7 +12,9 @@ public record RegisterRequest(
 
 	@Size(min = 8, max = 72)
 	@NotBlank
-	String password
+	String password,
+
+	String lang
 
 ) {
 }

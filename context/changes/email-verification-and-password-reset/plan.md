@@ -434,31 +434,31 @@ V22 tylko dodaje kolumny z DEFAULT i tabelę, więc stary kod działa na nowym s
 
 #### Automated
 
-- [x] 2.1 Testy resetu: sukces, stare JWT dają 401, stare hasło nie działa, nowe działa
-- [x] 2.2 Testy tokenów: użyty, wygasły (po 1 h), zastąpiony nowszym i o innym celu są odrzucane
-- [x] 2.3 Testy limitów: drugi mail w ciągu minuty i szósty w ciągu godziny nie są wysyłane, odpowiedź pozostaje 202
-- [x] 2.4 Test: nieznany e-mail daje tę samą odpowiedź co znany; błąd SMTP nie zmienia odpowiedzi
-- [x] 2.5 Cały backend przechodzi: `./mvnw test`
-- [x] 2.6 Testy kluczy i18n przechodzą: `npm test` w `frontend/`
+- [x] 2.1 Testy resetu: sukces, stare JWT dają 401, stare hasło nie działa, nowe działa — 72ee3b7
+- [x] 2.2 Testy tokenów: użyty, wygasły (po 1 h), zastąpiony nowszym i o innym celu są odrzucane — 72ee3b7
+- [x] 2.3 Testy limitów: drugi mail w ciągu minuty i szósty w ciągu godziny nie są wysyłane, odpowiedź pozostaje 202 — 72ee3b7
+- [x] 2.4 Test: nieznany e-mail daje tę samą odpowiedź co znany; błąd SMTP nie zmienia odpowiedzi — 72ee3b7
+- [x] 2.5 Cały backend przechodzi: `./mvnw test` — 72ee3b7
+- [x] 2.6 Testy kluczy i18n przechodzą: `npm test` w `frontend/` — 72ee3b7
 
 #### Manual
 
-- [x] 2.7 Lokalnie żądanie resetu wypisuje w logu link, którym da się ustawić nowe hasło
+- [x] 2.7 Lokalnie żądanie resetu wypisuje w logu link, którym da się ustawić nowe hasło — 72ee3b7
 
 ### Phase 3: Weryfikacja e-maila (backend)
 
 #### Automated
 
-- [ ] 3.1 Testy z blokadą off: `register` i `login` zachowują się jak przed zmianą, nowe konto jest zweryfikowane
-- [ ] 3.2 Testy z blokadą on: `register` bez tokenu, `login` daje 403 po poprawnym haśle i 401 po złym
-- [ ] 3.3 Testy `verify-email`: poprawne hasło zwraca działający JWT, złe nie weryfikuje, po 5 złych token jest martwy, link wygasa po 24 h
-- [ ] 3.4 Testy `resend-verification`: identyczna odpowiedź dla nieznanego, zweryfikowanego i niezweryfikowanego adresu
-- [ ] 3.5 Test: konto niezweryfikowane po resecie hasła jest zweryfikowane i loguje się
-- [ ] 3.6 Cały backend przechodzi: `./mvnw test`
+- [x] 3.1 Testy z blokadą off: `register` i `login` zachowują się jak przed zmianą, nowe konto jest zweryfikowane
+- [x] 3.2 Testy z blokadą on: `register` bez tokenu, `login` daje 403 po poprawnym haśle i 401 po złym
+- [x] 3.3 Testy `verify-email`: poprawne hasło zwraca działający JWT, złe nie weryfikuje, po 5 złych token jest martwy, link wygasa po 24 h
+- [x] 3.4 Testy `resend-verification`: identyczna odpowiedź dla nieznanego, zweryfikowanego i niezweryfikowanego adresu
+- [x] 3.5 Test: konto niezweryfikowane po resecie hasła jest zweryfikowane i loguje się
+- [x] 3.6 Cały backend przechodzi: `./mvnw test`
 
 #### Manual
 
-- [ ] 3.7 Lokalnie, z blokadą włączoną ręcznie: rejestracja, link z logu, potwierdzenie hasłem, dostęp do `/api/users/me`
+- [x] 3.7 Lokalnie, z blokadą włączoną ręcznie: rejestracja, link z logu, potwierdzenie hasłem, dostęp do `/api/users/me`
 
 ### Phase 4: Frontend
 

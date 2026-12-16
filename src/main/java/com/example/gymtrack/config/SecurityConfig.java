@@ -45,7 +45,8 @@ public class SecurityConfig {
 				.requestMatchers(CorsUtils::isPreFlightRequest).permitAll()
 				.requestMatchers(HttpMethod.GET, "/api/health").permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login",
-					"/api/auth/forgot-password", "/api/auth/reset-password").permitAll()
+					"/api/auth/forgot-password", "/api/auth/reset-password",
+					"/api/auth/verify-email", "/api/auth/resend-verification").permitAll()
 				.requestMatchers("/api/**").authenticated()
 				.anyRequest().authenticated())
 			// Explicit entry point: with no httpBasic()/formLogin() configured,

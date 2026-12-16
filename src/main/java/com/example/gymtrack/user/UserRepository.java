@@ -17,6 +17,14 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 	@Query("select u.tokenVersion from User u where u.id = :id")
 	Optional<Integer> findTokenVersionById(@Param("id") UUID id);
 
+	@Query("select u.id from User u where u.email = :email and u.emailVerified = false")
+	Optional<UUID> findUnverifiedIdByEmail(@Param("email") String email);
+
+	/** Marks the email verified, touching no other column. */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query("update User u set u.emailVerified = true where u.id = :id")
+	int markEmailVerified(@Param("id") UUID id);
+
 	/** Loads the user while locking its row until the end of the transaction. */
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select u from User u where u.id = :id")

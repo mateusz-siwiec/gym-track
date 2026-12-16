@@ -47,6 +47,13 @@ public class User {
 		this.passwordHash = passwordHash;
 	}
 
+	/** A new account that has to confirm its email address before it can log in. */
+	public static User unverified(String email, String passwordHash) {
+		User user = new User(email, passwordHash);
+		user.emailVerified = false;
+		return user;
+	}
+
 	public UUID getId() {
 		return id;
 	}

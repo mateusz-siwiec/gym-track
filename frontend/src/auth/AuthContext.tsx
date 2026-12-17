@@ -2,20 +2,23 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   clearStoredToken,
-  getMe,
-  getStoredToken,
   invalidateExercises,
   login as apiLogin,
+  onSessionExpired,
   register as apiRegister,
+  restoreSession,
   setStoredToken,
+  verifyEmail as apiVerifyEmail,
 } from '../api/client'
-import type { CurrentUser } from '../api/client'
+import type { AuthResponse, CurrentUser } from '../api/client'
 
 interface AuthContextValue {
   user: CurrentUser | null
   loading: boolean
   login: (email: string, password: string) => Promise<void>
-  register: (email: string, password: string) => Promise<void>
+  /** Logs the user in unless the backend asks for the address to be confirmed first. */
+  register: (email: string, password: string) => Promise<{ verificationRequired: boolean; email: string }>
+  verifyEmail: (token: string, password: string) => Promise<void>
   logout: () => void
 }
 
@@ -29,20 +32,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // doesn't log the user out. `loading` must stay true until this resolves
   // (success, 401, or network error) — RequireAuth depends on that ordering.
   useEffect(() => {
-    const token = getStoredToken()
-    if (!token) {
-      setLoading(false)
-      return
-    }
-
-    getMe(token)
-      .then((me) => setUser(me))
-      .catch(() => {
-        clearStoredToken()
-        setUser(null)
+    void restoreSession()
+      .then((me) => {
+        if (me) setUser(me)
       })
       .finally(() => setLoading(false))
   }, [])
+
+  // The token itself is already cleared by authFetch; dropping the user makes RequireAuth redirect to /login.
+  useEffect(() => onSessionExpired(() => setUser(null)), [])
 
   // Dismiss the static splash from index.html once the session check has resolved; kept for at least 600ms since page
   // start so it doesn't just flash on fast loads.
@@ -61,18 +59,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [loading])
 
-  async function login(email: string, password: string) {
-    const result = await apiLogin(email, password)
+  function startSession(result: AuthResponse) {
     invalidateExercises()
     setStoredToken(result.token)
     setUser({ id: result.id, email: result.email })
   }
 
+  async function login(email: string, password: string) {
+    startSession(await apiLogin(email, password))
+  }
+
   async function register(email: string, password: string) {
     const result = await apiRegister(email, password)
     invalidateExercises()
-    setStoredToken(result.token)
-    setUser({ id: result.id, email: result.email })
+    if ('token' in result) {
+      startSession(result)
+      return { verificationRequired: false, email: result.email }
+    }
+    return { verificationRequired: true, email: result.email }
+  }
+
+  async function verifyEmail(token: string, password: string) {
+    startSession(await apiVerifyEmail(token, password))
   }
 
   function logout() {
@@ -81,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, verifyEmail, logout }}>
       {children}
     </AuthContext.Provider>
   )

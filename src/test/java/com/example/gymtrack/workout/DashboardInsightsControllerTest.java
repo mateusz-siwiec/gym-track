@@ -36,6 +36,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -159,6 +162,37 @@ class DashboardInsightsControllerTest {
 		return mockMvc.perform(put("/api/dashboard/weekly-goal").header(HttpHeaders.AUTHORIZATION, token)
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(body));
+	}
+
+	@Autowired
+	private DashboardService dashboardService;
+
+	@Autowired
+	private PlatformTransactionManager transactionManager;
+
+	/**
+	 * The outer transaction holds a User loaded before a concurrent password reset commits. A whole-entity
+	 * save would write that stale state back; the single-column update must not.
+	 */
+	@Test
+	void settingTheWeeklyGoalDoesNotOverwritePasswordHashOrTokenVersion() {
+		UUID userId = userRepository.save(new User("insights-goal-" + System.nanoTime() + "@example.com", "old-hash"))
+			.getId();
+		TransactionTemplate outer = new TransactionTemplate(transactionManager);
+		TransactionTemplate concurrent = new TransactionTemplate(transactionManager);
+		concurrent.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+
+		outer.executeWithoutResult(status -> {
+			assertEquals("old-hash", userRepository.findById(userId).orElseThrow().getPasswordHash());
+			concurrent.executeWithoutResult(inner -> jdbcTemplate
+				.update("update users set password_hash = 'new-hash', token_version = 1 where id = ?", userId));
+			dashboardService.setWeeklyGoal(userId, 3);
+		});
+
+		User stored = userRepository.findById(userId).orElseThrow();
+		assertEquals(3, stored.getWeeklyGoal());
+		assertEquals("new-hash", stored.getPasswordHash());
+		assertEquals(1, stored.getTokenVersion());
 	}
 
 	@Test

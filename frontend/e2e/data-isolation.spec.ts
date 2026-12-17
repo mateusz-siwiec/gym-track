@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { API, auth, exerciseId, registerViaApi, uniqueEmail, PASSWORD } from './helpers.js'
+import { API, auth, exerciseId, registerViaApi, registerViaUi, uniqueEmail } from './helpers.js'
 
 // Test plan risk R1: one user must never see another user's training data.
 test("a second user cannot see or reach the first user's plan and custom exercise", async ({ page, request }) => {
@@ -22,11 +22,7 @@ test("a second user cannot see or reach the first user's plan and custom exercis
 
   // A different user registers through the UI and browses the app.
   await page.addInitScript(() => localStorage.setItem('gymtrack.lang', 'en'))
-  await page.goto('/register')
-  await page.getByLabel('Email').fill(uniqueEmail('intruder'))
-  await page.getByLabel('Password').fill(PASSWORD)
-  await page.getByRole('button', { name: 'Register', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
+  await registerViaUi(page, request, uniqueEmail('intruder'))
 
   await page.getByRole('link', { name: 'Plans' }).click()
   await expect(page.getByText('You have no plans yet')).toBeVisible()

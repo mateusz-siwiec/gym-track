@@ -1,4 +1,5 @@
-import type { APIRequestContext } from '@playwright/test'
+import { expect } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 
 export const API = 'http://localhost:8080'
 export const PASSWORD = 'Passw0rd-e2e!'
@@ -12,14 +13,72 @@ export function uniqueEmail(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`
 }
 
-export async function registerViaApi(request: APIRequestContext, prefix: string): Promise<ApiUser> {
-  const email = uniqueEmail(prefix)
+export type MailPurpose = 'verify-email' | 'reset-password'
+
+/**
+ * Waits for a mail of the given purpose to `email` (mails are sent asynchronously) and returns the path and
+ * fragment of the newest link, e.g. `/verify-email#token=...`. Reads the backend's local-only outbox.
+ */
+export async function waitForMailLink(
+  request: APIRequestContext,
+  email: string,
+  purpose: MailPurpose,
+): Promise<string> {
+  const pattern = new RegExp(`/${purpose}#token=[A-Za-z0-9_-]+`)
+  const deadline = Date.now() + 15_000
+  while (Date.now() < deadline) {
+    const response = await request.get(`${API}/api/dev/outbox`, { params: { email } })
+    if (response.status() !== 200) {
+      throw new Error(`dev outbox unavailable: ${response.status()} (is the backend running with the local profile?)`)
+    }
+    const messages: { text: string }[] = await response.json()
+    for (const message of messages.reverse()) {
+      const match = message.text.match(pattern)
+      if (match) return match[0]
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
+  throw new Error(`no ${purpose} mail arrived for ${email}`)
+}
+
+export function tokenFromLink(link: string): string {
+  return link.slice(link.indexOf('#token=') + '#token='.length)
+}
+
+/** Registers an account that still has to confirm its address. */
+export async function registerUnverifiedViaApi(request: APIRequestContext, email: string): Promise<void> {
   const response = await request.post(`${API}/api/auth/register`, { data: { email, password: PASSWORD } })
   if (response.status() !== 201) {
     throw new Error(`register failed: ${response.status()}`)
   }
+}
+
+/** Registers a user, confirms the address with the mailed link and returns the user with a session token. */
+export async function registerViaApi(request: APIRequestContext, prefix: string): Promise<ApiUser> {
+  const email = uniqueEmail(prefix)
+  await registerUnverifiedViaApi(request, email)
+  const link = await waitForMailLink(request, email, 'verify-email')
+  const response = await request.post(`${API}/api/auth/verify-email`, {
+    data: { token: tokenFromLink(link), password: PASSWORD },
+  })
+  if (response.status() !== 200) {
+    throw new Error(`verify email failed: ${response.status()}`)
+  }
   const body = await response.json()
   return { email, token: body.token }
+}
+
+/** Registers through the UI and confirms the address on /verify-email, ending logged in on the Dashboard. */
+export async function registerViaUi(page: Page, request: APIRequestContext, email: string): Promise<void> {
+  await page.goto('/register')
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Password').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Register', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Check your inbox' })).toBeVisible()
+  await page.goto(await waitForMailLink(request, email, 'verify-email'))
+  await page.getByLabel('Password').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Confirm and log in', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
 }
 
 export function auth(user: ApiUser) {

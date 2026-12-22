@@ -38,6 +38,9 @@ const FILES = [
   'src/components/MeasurementChart.tsx',
   'src/components/TargetWeight.tsx',
   'src/styles/measurements.css',
+  'src/pages/ForgotPasswordPage.tsx',
+  'src/pages/ResetPasswordPage.tsx',
+  'src/pages/VerifyEmailPage.tsx',
 ]
 
 const PALETTES =

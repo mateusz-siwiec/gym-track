@@ -49,6 +49,48 @@
     "password": "Password",
     "noAccount": "No account? <authLink>Register</authLink>",
     "haveAccount": "Already have an account? <authLink>Log in</authLink>",
+    "backToLogin": "Back to login",
+    "checkInbox": {
+      "title": "Check your inbox",
+      "body": "We sent a confirmation link to <address>{{email}}</address>. Open it and enter your password to activate your account. If you cannot see the message, check your spam folder."
+    },
+    "resend": {
+      "button": "Resend the confirmation email",
+      "sending": "Sending…",
+      "wait": "You can resend in {{seconds}} s",
+      "sent": "If this address is waiting for confirmation, a new link is on its way.",
+      "failed": "Could not send the request. Try again."
+    },
+    "forgotPassword": {
+      "link": "Forgot your password?",
+      "title": "Reset your password",
+      "intro": "Enter your email address and we will send you a link to set a new password.",
+      "submit": "Send the link",
+      "submitting": "Sending…",
+      "sent": "If an account with this address exists, we sent it a link to set a new password. Check your spam folder too.",
+      "failed": "Could not send the request. Try again."
+    },
+    "resetPassword": {
+      "title": "Set a new password",
+      "password": "New password",
+      "submit": "Set password",
+      "submitting": "Saving…",
+      "failed": "Could not set the new password. Try again.",
+      "success": "Your password has been changed. Log in with the new password.",
+      "invalidLink": "This link is invalid or has expired.",
+      "requestNew": "Request a new link"
+    },
+    "verifyEmail": {
+      "title": "Confirm your email",
+      "intro": "Enter the password you chose when you registered. After several wrong attempts the link stops working.",
+      "submit": "Confirm and log in",
+      "submitting": "Confirming…",
+      "failed": "Could not confirm the address. Try again.",
+      "wrongPassword": "Wrong password. Try again.",
+      "unknownPassword": "Don't know the password? <authLink>Reset it</authLink>",
+      "invalidLink": "This link is invalid or has expired.",
+      "newLinkHint": "Try logging in: if your address is still unconfirmed, you can request a new link there."
+    },
     "tagline": "Log your sets. See your progress.",
     "features": {
       "logSets": "Log sets in seconds, right in the gym",
@@ -1009,6 +1051,8 @@
     "MALFORMED_BODY": "The request could not be read. Please try again.",
     "EMAIL_ALREADY_EXISTS": "An account with this email already exists.",
     "INVALID_CREDENTIALS": "Invalid email or password.",
+    "EMAIL_NOT_VERIFIED": "Confirm your email address before logging in.",
+    "INVALID_OR_EXPIRED_TOKEN":"This link is invalid or has expired. Request a new one.",
     "EXERCISE_NAME_TAKEN": "You already have an exercise with this name.",
     "EXERCISE_LIMIT_REACHED": "You can have at most 100 custom exercises. Delete one to add another.",
     "EXERCISE_IN_USE": "This exercise is used in a plan or a workout and cannot be deleted.",

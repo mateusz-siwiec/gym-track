@@ -80,10 +80,9 @@ public class DashboardService {
 			}
 			goal = number;
 		}
-		User user = userRepository.findById(userId)
-			.orElseThrow(() -> new ResourceNotFoundException(ErrorCode.USER_NOT_FOUND, "User not found"));
-		user.setWeeklyGoal(goal);
-		userRepository.save(user);
+		if (userRepository.updateWeeklyGoal(userId, goal) == 0) {
+			throw new ResourceNotFoundException(ErrorCode.USER_NOT_FOUND, "User not found");
+		}
 		return goal;
 	}
 

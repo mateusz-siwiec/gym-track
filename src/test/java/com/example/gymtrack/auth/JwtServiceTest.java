@@ -27,6 +27,18 @@ class JwtServiceTest {
 	}
 
 	@Test
+	void roundTripKeepsTheTokenVersionAndDefaultsItToZero() {
+		UUID userId = UUID.randomUUID();
+
+		assertThat(jwtService.parseToken(jwtService.generateToken(userId, "v@example.com", 7)))
+			.map(JwtClaims::tokenVersion)
+			.contains(7);
+		assertThat(jwtService.parseToken(jwtService.generateToken(userId, "v@example.com")))
+			.map(JwtClaims::tokenVersion)
+			.contains(0);
+	}
+
+	@Test
 	void tokenSignedWithDifferentKeyFailsToParse() {
 		JwtService otherKeyService =
 			new JwtService("a-completely-different-signing-key-256-bits", 30);

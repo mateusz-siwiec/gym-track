@@ -55,4 +55,15 @@ public class AuthExceptionHandler {
 		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ErrorBody.of(ErrorCode.INVALID_CREDENTIALS, ex.getMessage()));
 	}
 
+	@ExceptionHandler(EmailNotVerifiedException.class)
+	public ResponseEntity<Map<String, Object>> handleEmailNotVerified(EmailNotVerifiedException ex) {
+		return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ErrorBody.of(ErrorCode.EMAIL_NOT_VERIFIED, ex.getMessage()));
+	}
+
+	@ExceptionHandler(InvalidOrExpiredTokenException.class)
+	public ResponseEntity<Map<String, Object>> handleInvalidOrExpiredToken(InvalidOrExpiredTokenException ex) {
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+			.body(ErrorBody.of(ErrorCode.INVALID_OR_EXPIRED_TOKEN, ex.getMessage()));
+	}
+
 }

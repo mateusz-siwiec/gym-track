@@ -14,7 +14,7 @@ transparent, rule-based suggestions for what to do next, with no black box: ever
 
 | Area | What the user can do |
 | --- | --- |
-| Access | Register and log in; everyone sees only their own data |
+| Access | Register and log in; confirm the email address by mailed link (when switched on); reset a forgotten password by mail; everyone sees only their own data |
 | Exercises | Browse a seeded catalog (tagged by muscle group); add, rename and delete custom exercises; star favourites and search by name |
 | Plans | Create, edit, reorder and delete training plans (ordered exercises with target sets × reps); see the muscles each plan works (optionally with secondary muscles) and a combined breakdown across ticked plans |
 | Workouts | Start a session (free-form or from a plan), log and delete sets, end it; guided navigation with skip/return and a rest timer; delete a whole workout from its History page (with confirmation); mark a set as taken "to failure" when logging it (shown in the active workout, in History and in the previous-workout hint) |
@@ -196,6 +196,7 @@ went to failure. This is informational only: it does **not** affect the weight-i
 | Plan | name up to 60 characters; 1 to 50 entries; each entry 1 to 20 sets and 1 to 100 reps (or a 1 to 3600 second target for a timed exercise); the same exercise may repeat |
 | Custom exercise | name up to 60 characters, unique among catalog and your own; cannot be deleted while used in a plan or a logged set |
 | Password | 8 to 72 characters; emails are case-insensitive |
+| Mailed links | confirmation link valid 24 hours, reset link 1 hour, each single-use and replaced by a newer one; at most 1 mail a minute and 5 an hour per account and kind; 5 wrong passwords kill a confirmation link; a password reset signs out all earlier sessions |
 | Workouts | one active workout per user; sets can be added or removed only while it is active; deleting a workout removes its sets, and personal records, charts and recommendations recompute from what remains |
 
 ## Running locally
@@ -213,7 +214,8 @@ docker-compose -f podman-compose.yml up -d   # or: podman-compose up -d
 cd frontend && npm install && npm run dev
 ```
 
-Open http://localhost:5173 and register an account.
+Open http://localhost:5173 and register an account. Locally no mail is sent and email verification is on: copy the
+confirmation link from the backend log, open it and enter your password. Password reset links appear there too.
 
 ## Tests
 
@@ -232,6 +234,8 @@ CI (`.github/workflows/ci.yml`) runs all of the above on every pull request.
 - **Backend:** Docker image deployed to Fly.io (`fly.toml`) by the manual *Deploy* workflow. Flyway applies pending migrations at startup.
 - **Frontend:** built and served by Netlify (`netlify.toml`).
 - **Database:** Supabase Postgres. Required secrets: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` (`fly secrets set …`).
+- **Mail:** Gmail SMTP, off until `APP_MAIL_MODE=smtp`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `APP_FRONTEND_URL` are set.
+  `APP_AUTH_REQUIRE_EMAIL_VERIFICATION=true` then requires new accounts to confirm their address. Details in `fly.toml`.
 
 ## Project documents
 

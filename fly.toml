@@ -1,6 +1,15 @@
 # fly.io config for gym-track.
 # Secrets expected at deploy time (set with `fly secrets set KEY=value`):
 #   DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD, JWT_SECRET
+# Mail (password reset and email verification):
+#   APP_MAIL_MODE      disabled (default, sends nothing) | smtp
+#   MAIL_USERNAME, MAIL_PASSWORD (Gmail app password), APP_FRONTEND_URL (the SPA's address,
+#                      used in mailed links) - all three required with smtp, or startup fails
+#   APP_AUTH_REQUIRE_EMAIL_VERIFICATION
+#                      false (default) | true: new accounts must confirm their address before
+#                      logging in. Refuses to start with APP_MAIL_MODE=disabled. Turn it on only
+#                      after a password reset mail has arrived in production; to roll back,
+#                      set it to false.
 # See src/main/resources/application.properties for the defaults these override.
 #
 # Flyway migrations (src/main/resources/db/migration) run on startup and Hibernate only

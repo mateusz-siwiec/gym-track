@@ -33,12 +33,25 @@ public class User {
 	@Column(precision = 5, scale = 2)
 	private BigDecimal targetWeightKg;
 
+	@Column(nullable = false)
+	private boolean emailVerified = true;
+
+	@Column(nullable = false)
+	private int tokenVersion;
+
 	protected User() {
 	}
 
 	public User(String email, String passwordHash) {
 		this.email = email;
 		this.passwordHash = passwordHash;
+	}
+
+	/** A new account that has to confirm its email address before it can log in. */
+	public static User unverified(String email, String passwordHash) {
+		User user = new User(email, passwordHash);
+		user.emailVerified = false;
+		return user;
 	}
 
 	public UUID getId() {
@@ -51,6 +64,14 @@ public class User {
 
 	public String getPasswordHash() {
 		return passwordHash;
+	}
+
+	public boolean isEmailVerified() {
+		return emailVerified;
+	}
+
+	public int getTokenVersion() {
+		return tokenVersion;
 	}
 
 	public Instant getCreatedAt() {

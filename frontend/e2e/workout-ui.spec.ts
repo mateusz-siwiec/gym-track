@@ -164,7 +164,7 @@ test.describe('workout ui', () => {
     await startFreeForm(request, fresh)
     await login(page, fresh)
     await page.goto('/workout')
-    await expect(page.getByText('No sets logged yet.')).toBeVisible()
+    await expect(page.getByText('This workout has no exercises yet.')).toBeVisible()
   })
 
   test('loading: skeleton card shows while exercises are delayed and the card height stays stable', async ({

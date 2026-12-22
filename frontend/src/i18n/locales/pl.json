@@ -142,7 +142,8 @@
       "weekOf": "Tydzień od {{date}}",
       "volume": "Objętość",
       "empty": "Brak zapisanej objętości z ostatnich 12 tygodni."
-    }
+    },
+    "windowDays": "{{days}} dni"
   },
   "history": {
     "title": "Historia",
@@ -243,7 +244,8 @@
       "selectHint": "Zaznacz co najmniej 2 plany, aby zobaczyć łączne zestawienie mięśni.",
       "selectPlan": "Wybierz plan {{name}} do łącznego zestawienia mięśni",
       "toggle": "Mięśnie planu {{name}}",
-      "combinedFailed": "Nie udało się wczytać: {{names}}"
+      "combinedFailed": "Nie udało się wczytać: {{names}}",
+      "rowHint": "Zaznacz co najmniej dwa plany, aby zsumować serie na mięśnie. Strzałka pokazuje mięśnie jednego planu."
     }
   },
   "exercises": {
@@ -300,7 +302,9 @@
       "favorites": "Ulubione",
       "others": "Pozostałe ćwiczenia",
       "recent": "Ostatnie",
-      "noMatches": "Brak ćwiczeń pasujących do wyszukiwania."
+      "noMatches": "Brak ćwiczeń pasujących do wyszukiwania.",
+      "showFilters": "Filtruj listę",
+      "hideFilters": "Ukryj filtry"
     },
     "techniqueLabel": "Jak wykonać: {{name}}",
     "techniqueHeading": "Poprawna technika",
@@ -358,7 +362,7 @@
     "reverse-pec-deck": "Odwrotne rozpiętki na maszynie",
     "bent-over-rear-delt-fly": "Odwrotne rozpiętki z hantlami w opadzie",
     "front-raise": "Unoszenie hantli przed siebie",
-    "cable-lateral-raise": "Unoszenie ramienia bokiem na wyciągu",
+    "cable-lateral-raise": "Unoszenie ramienia bokiem na wyciągu",
     "zercher-reverse-lunge": "Zakroki Zerchera",
     "single-leg-extension-machine": "Wyprosty kolan na maszynie jednonóż",
     "assisted-sissy-squat": "Syzyfki z asekuracją",
@@ -1087,7 +1091,7 @@
     "EMAIL_ALREADY_EXISTS": "Konto z tym adresem e-mail już istnieje.",
     "INVALID_CREDENTIALS": "Nieprawidłowy e-mail lub hasło.",
     "EMAIL_NOT_VERIFIED": "Potwierdź adres e-mail, zanim się zalogujesz.",
-    "INVALID_OR_EXPIRED_TOKEN":"Ten link jest nieprawidłowy lub wygasł. Poproś o nowy.",
+    "INVALID_OR_EXPIRED_TOKEN": "Ten link jest nieprawidłowy lub wygasł. Poproś o nowy.",
     "EXERCISE_NAME_TAKEN": "Masz już ćwiczenie o tej nazwie.",
     "EXERCISE_LIMIT_REACHED": "Możesz mieć maksymalnie 100 własnych ćwiczeń. Usuń jedno, aby dodać kolejne.",
     "EXERCISE_IN_USE": "To ćwiczenie jest używane w planie lub treningu i nie można go usunąć.",

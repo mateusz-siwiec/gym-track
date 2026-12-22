@@ -183,7 +183,7 @@ export default function PlansPage() {
     <div className="page-shell">
       <main className="page-card plans-card">
         <div className="plans-header">
-          <h1>{t('plans.title')}</h1>
+          <h1 className="page-title-repeated">{t('plans.title')}</h1>
           <Link to="/plans/new" className="plans-link-button">
             {t('plans.newPlan')}
           </Link>
@@ -193,6 +193,7 @@ export default function PlansPage() {
         <p className="visually-hidden" aria-live="polite">
           {liveMessage}
         </p>
+        {selectedPlans.length === 0 && plans.length > 0 && <p className="page-subtext">{t('plans.muscles.rowHint')}</p>}
         {selectedPlans.length === 1 && <p className="page-subtext">{t('plans.muscles.selectHint')}</p>}
         {selectedPlans.length >= 2 && (
           <div className="plan-combined">

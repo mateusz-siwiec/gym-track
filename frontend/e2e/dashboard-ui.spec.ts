@@ -81,9 +81,9 @@ test.describe('dashboard ui', () => {
         await page.locator('.topbar-user').evaluate((el) => {
           el.textContent = 'user@example.com'
         })
-        // The date text changes daily and so does the masked box's width; pin it to what the baselines were captured with (seed: 65 kg x 8, 2026-10-30).
+        // The date text changes daily and so does the masked box's width; pin it to what the baselines were captured with (seed: 8 × 65 kg, 2026-10-30).
         await page.locator('.recent-record-detail').evaluateAll((els) => {
-          for (const el of els) el.textContent = '65 kg x 8 · Oct 30'
+          for (const el of els) el.textContent = '8 × 65 kg · Oct 30'
         })
         await expect(page).toHaveScreenshot(`dashboard-${label}-${scheme}.png`, {
           fullPage: true,
@@ -97,7 +97,7 @@ test.describe('dashboard ui', () => {
 
   test('hover: secondary button border colour changes', async ({ page }) => {
     await login(page, seeded)
-    const button = page.getByRole('button', { name: '30', exact: true })
+    const button = page.getByRole('button', { name: '30 days', exact: true })
     await page.mouse.move(0, 0)
     const rest = await button.evaluate((el) => getComputedStyle(el).borderTopColor)
     await button.hover()

@@ -143,7 +143,7 @@ export default function HistoryPage() {
   return (
     <div className="page-shell">
       <main className="page-card history-card">
-        <h1>{t('history.title')}</h1>
+        <h1 className="page-title-repeated">{t('history.title')}</h1>
         <div className="history-filter">
           <label htmlFor="history-plan">{t('history.plan')}</label>
           <select

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { formatMeasurement } from '../utils/format'
 import { useTranslation } from 'react-i18next'
 import { getProgressionRecommendation } from '../api/client'
 import type { ProgressionRecommendation as Recommendation } from '../api/client'
@@ -41,10 +42,10 @@ export default function ProgressionRecommendation({ exerciseId }: ProgressionRec
         <section className="workout-section card progression-recommendation">
           <p>
             {t('workout.recommendation', {
-              weight: recommendation.recommendedWeightKg,
+              weight: formatMeasurement(recommendation.recommendedWeightKg),
               sets: recommendation.targetSets,
               reps: recommendation.targetReps,
-              previousWeight: recommendation.currentWeightKg,
+              previousWeight: formatMeasurement(recommendation.currentWeightKg),
               count: recommendation.workouts,
             })}
           </p>

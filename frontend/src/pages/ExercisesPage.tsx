@@ -186,7 +186,7 @@ export default function ExercisesPage() {
   return (
     <div className="page-shell">
       <main className="page-card plans-card">
-        <h1 ref={headingRef} tabIndex={-1}>
+        <h1 ref={headingRef} tabIndex={-1} className="page-title-repeated">
           {t('exercises.title')}
         </h1>
         <div className="dashboard-toggle" role="group" aria-label={t('exercises.scopeLabel')}>

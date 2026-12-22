@@ -131,8 +131,8 @@ test('the toggle works with the keyboard and an expanded parent stays open when 
   await expect(toggle).toHaveAttribute('aria-expanded', 'true')
 
   // Switching the time window reloads the numbers but keeps the expansion.
-  await page.getByRole('button', { name: '7', exact: true }).click()
-  await expect(page.getByRole('button', { name: '7', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: '7 days', exact: true }).click()
+  await expect(page.getByRole('button', { name: '7 days', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByText('3 sets in total')).toBeVisible()
   await expect(toggle).toHaveAttribute('aria-expanded', 'true')
   await expect(child(page, 'LATS')).toContainText('2')

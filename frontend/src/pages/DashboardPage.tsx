@@ -250,7 +250,7 @@ export default function DashboardPage() {
   return (
     <div className="page-shell">
       <main className="page-card dashboard-card">
-        <h1>{t('dashboard.title')}</h1>
+        <h1 className="page-title-repeated">{t('dashboard.title')}</h1>
         <Link to="/workout" className="btn-primary dashboard-start">
           {t('dashboard.startWorkout')}
         </Link>
@@ -263,7 +263,7 @@ export default function DashboardPage() {
               aria-pressed={days === option.value}
               onClick={() => setDays(option.value)}
             >
-              {option.label ?? t('dashboard.windowAll')}
+              {option.label === null ? t('dashboard.windowAll') : t('dashboard.windowDays', { days: option.label })}
             </button>
           ))}
         </div>

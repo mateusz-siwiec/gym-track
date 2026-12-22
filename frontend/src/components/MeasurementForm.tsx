@@ -192,7 +192,7 @@ export default function MeasurementForm({ entry, onSaved, onCancel }: Measuremen
         )}
       </div>
       {GROUPS.map((group) => (
-        <fieldset className="measurement-group" key={group.id}>
+        <fieldset className={`measurement-group measurement-group--${group.id}`} key={group.id}>
           <legend>
             {group.id === 'weight' ? t('measurements.areas.weight') : t(`measurements.form.groups.${group.id}`)}
           </legend>

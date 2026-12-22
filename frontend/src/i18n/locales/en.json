@@ -136,7 +136,8 @@
       "weekOf": "Week of {{date}}",
       "volume": "Volume",
       "empty": "No volume logged in the last 12 weeks."
-    }
+    },
+    "windowDays": "{{days}} days"
   },
   "history": {
     "title": "History",
@@ -231,7 +232,8 @@
       "selectHint": "Select 2 or more plans to see their combined muscle breakdown.",
       "selectPlan": "Select {{name}} for combined muscles",
       "toggle": "Muscles of {{name}}",
-      "combinedFailed": "Could not load: {{names}}"
+      "combinedFailed": "Could not load: {{names}}",
+      "rowHint": "Tick at least two plans to add up their sets per muscle. The arrow shows the muscles of one plan."
     }
   },
   "exercises": {
@@ -286,7 +288,9 @@
       "favorites": "Favourites",
       "others": "Other exercises",
       "recent": "Recent",
-      "noMatches": "No exercises match your search."
+      "noMatches": "No exercises match your search.",
+      "showFilters": "Filter list",
+      "hideFilters": "Hide filters"
     },
     "techniqueLabel": "How to do {{name}}",
     "techniqueHeading": "Proper technique",
@@ -344,7 +348,7 @@
     "reverse-pec-deck": "Reverse Pec Deck",
     "bent-over-rear-delt-fly": "Bent-Over Rear Delt Fly",
     "front-raise": "Front Raise",
-    "cable-lateral-raise": "Cable Lateral Raise",
+    "cable-lateral-raise": "Cable Lateral Raise",
     "zercher-reverse-lunge": "Zercher reverse lunge",
     "single-leg-extension-machine": "Single leg extension machine",
     "assisted-sissy-squat": "Assisted sissy squat",
@@ -1057,7 +1061,7 @@
     "EMAIL_ALREADY_EXISTS": "An account with this email already exists.",
     "INVALID_CREDENTIALS": "Invalid email or password.",
     "EMAIL_NOT_VERIFIED": "Confirm your email address before logging in.",
-    "INVALID_OR_EXPIRED_TOKEN":"This link is invalid or has expired. Request a new one.",
+    "INVALID_OR_EXPIRED_TOKEN": "This link is invalid or has expired. Request a new one.",
     "EXERCISE_NAME_TAKEN": "You already have an exercise with this name.",
     "EXERCISE_LIMIT_REACHED": "You can have at most 100 custom exercises. Delete one to add another.",
     "EXERCISE_IN_USE": "This exercise is used in a plan or a workout and cannot be deleted.",

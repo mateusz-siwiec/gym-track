@@ -422,11 +422,16 @@ export async function getProgressionRecommendation(
   return res.json()
 }
 
-export interface PreviousWorkout {
-  exerciseId: string
+export interface PreviousSession {
   sessionId: string
   endedAt: string
   sets: { reps: number | null; durationSeconds: number | null; weightKg: number; toFailure: boolean }[]
+}
+
+export interface PreviousWorkout extends PreviousSession {
+  exerciseId: string
+  /** Up to two sessions before the latest one, newest first. */
+  earlier: PreviousSession[]
 }
 
 /** Returns null when the exercise has no earlier workout in this plan (204 No Content). */

@@ -794,7 +794,12 @@
     "skipped": "Skipped",
     "skip": "Skip",
     "setLine": "Set {{n}}: {{set}}",
-    "lastTime": "Last time ({{date}}):",
+    "latestWorkout": "Last workout",
+    "earlierWorkout": "Earlier workout",
+    "setNumber": "Set {{n}}",
+    "olderWorkout": "Older workout",
+    "newerWorkout": "Newer workout",
+    "workoutPosition": "{{n}} of {{total}}",
     "recommendation_one": "Try {{weight}} kg — you completed {{sets}}×{{reps}} at {{previousWeight}} kg in your last workout.",
     "recommendation_other": "Try {{weight}} kg — you completed {{sets}}×{{reps}} at {{previousWeight}} kg in your last {{count}} workouts.",
     "rest": {

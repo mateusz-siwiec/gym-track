@@ -63,7 +63,7 @@ test('a set logged to failure is marked in the workout, in history and in the ne
   await page.getByRole('button', { name: 'Start plan Push day' }).click()
   await page.getByLabel('Exercise').selectOption({ label: 'Barbell Bench Press — Mid chest' })
   const hint = page.locator('.previous-workout-hint')
-  await expect(hint).toContainText('Set 1: 8 × 60 kg')
+  await expect(hint.locator('li').nth(0)).toContainText('8 × 60 kg')
   await expect(hint.locator('li').nth(0).getByRole('img', { name: BADGE })).toBeVisible()
   await expect(hint.locator('li').nth(1).getByRole('img', { name: BADGE })).toHaveCount(0)
 })

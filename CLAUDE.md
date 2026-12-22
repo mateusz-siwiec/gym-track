@@ -100,6 +100,9 @@ preferred.
   - Custom exercises are capped at 100 per user (`ExerciseService.MAX_CUSTOM_EXERCISES`; create returns 409
     `EXERCISE_LIMIT_REACHED`; a soft cap, not enforced against concurrent creates). Payload re-measured with `lastLoggedAt`
     in the response: `/api/exercises` is ~122.7 KB raw and ~19.2 KB gzipped (`server.compression.enabled=true`), ~30 ms warm locally.
+- Previous-workout hint (`PreviousWorkoutHint` on `WorkoutPage`): `/api/exercises/{id}/previous-workout?planId=` returns the
+  latest ended session of that plan containing the exercise, plus `earlier` (up to 2 before it). The UI shows one at a time
+  with its date; arrows or a swipe page between them. See `context/changes/previous-workouts-history/change.md`.
 - Frontend and backend are decoupled: the SPA under `frontend/` talks to the
   backend only via `/api/**` REST calls. There is no server-side templating.
 - Deployment: multi-stage `Dockerfile` (builds with `eclipse-temurin:21-jdk`,

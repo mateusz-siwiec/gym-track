@@ -251,6 +251,30 @@ class PreviousWorkoutControllerTest {
 	}
 
 	@Test
+	void earlierHoldsTheTwoSessionsBeforeTheLatestNewestFirst() throws Exception {
+		User user = newUser();
+		UUID exerciseId = exerciseId();
+		TrainingPlan plan = plan(user);
+		endedSession(user, plan.getId(), set(exerciseId, 10, "40"));
+		WorkoutSession third = endedSession(user, plan.getId(), set(exerciseId, 10, "50"));
+		WorkoutSession second = endedSession(user, plan.getId(), set(exerciseId, 10, "55"),
+				set(otherExerciseId(), 12, "20"));
+		WorkoutSession latest = endedSession(user, plan.getId(), set(exerciseId, 10, "60"));
+
+		mockMvc
+			.perform(get(url(exerciseId)).param("planId", plan.getId().toString())
+				.header(HttpHeaders.AUTHORIZATION, bearer(user)))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.sessionId", is(latest.getId().toString())))
+			.andExpect(jsonPath("$.earlier", hasSize(2)))
+			.andExpect(jsonPath("$.earlier[0].sessionId", is(second.getId().toString())))
+			.andExpect(jsonPath("$.earlier[0].endedAt", notNullValue()))
+			.andExpect(jsonPath("$.earlier[0].sets", hasSize(1)))
+			.andExpect(jsonPath("$.earlier[0].sets[0].weightKg", is(55.0)))
+			.andExpect(jsonPath("$.earlier[1].sessionId", is(third.getId().toString())));
+	}
+
+	@Test
 	void sessionsOfAnotherPlanAreIgnored() throws Exception {
 		User user = newUser();
 		UUID exerciseId = exerciseId();

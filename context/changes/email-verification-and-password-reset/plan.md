@@ -480,14 +480,14 @@ V22 tylko dodaje kolumny z DEFAULT i tabelę, więc stary kod działa na nowym s
 
 #### Automated
 
-- [x] 5.1 Nowe specy przechodzą: `npm run test:e2e -- email-auth.spec.ts`
-- [x] 5.2 Cały suite e2e przechodzi: `npm run test:e2e`
-- [x] 5.3 Test: bez profilu `local` endpoint `/api/dev/outbox` nie jest dostępny
-- [x] 5.4 Cały backend przechodzi: `./mvnw test`
+- [x] 5.1 Nowe specy przechodzą: `npm run test:e2e -- email-auth.spec.ts` — bb21db0
+- [x] 5.2 Cały suite e2e przechodzi: `npm run test:e2e` — bb21db0
+- [x] 5.3 Test: bez profilu `local` endpoint `/api/dev/outbox` nie jest dostępny — bb21db0
+- [x] 5.4 Cały backend przechodzi: `./mvnw test` — bb21db0
 
 #### Manual
 
-- [ ] 5.5 CI na PR jest zielone, łącznie z jobem Playwright
+- [x] 5.5 CI na PR jest zielone, łącznie z jobem Playwright — bb21db0
 
 ### Phase 6: Wdrożenie
 

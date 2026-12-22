@@ -55,8 +55,20 @@ preferred.
   first created by Hibernate `ddl-auto=update` and was then reset, so Flyway owns it from V1.
   If the Supabase DB ever holds app tables without a `flyway_schema_history` table, drop those
   tables first: `baseline-on-migrate` would otherwise baseline at V1 and skip migrations.
-  Never edit applied migrations; add a new `V<n>` (next is V22) instead.
+  Never edit applied migrations; add a new `V<n>` (next is V23) instead.
   Never point a local run at the Supabase DB (a local run would execute migrations there).
+- Auth and mail:
+  - `APP_MAIL_MODE`: `disabled` (default, sends nothing) | `outbox` (kept in memory and printed to the log, links
+    included; the `local` profile and tests) | `smtp` (needs `MAIL_USERNAME`, `MAIL_PASSWORD`, `APP_FRONTEND_URL`,
+    otherwise startup fails). Production must never use `outbox`: it logs live links.
+  - `APP_AUTH_REQUIRE_EMAIL_VERIFICATION`: `false` by default, `true` in the `local` profile. When off, new accounts
+    are created already verified.
+  - The dev outbox `GET /api/dev/outbox?email=` exists only with the `local` profile and `outbox` mode; e2e helpers
+    read the mailed links from it. It is unauthenticated, so never widen that condition.
+  - A password reset bumps `users.token_version`, which invalidates earlier JWTs. Change single `users` columns with
+    targeted updates; saving the whole `User` entity can revert a concurrent reset.
+  - CORS comes from `WebConfig.java` and is applied in the security filter chain too (`SecurityConfig`); without that
+    the SPA cannot read a 401.
 - Exercise catalog: 460 seeded exercises (`owner_id` null) — the original 50 plus 410 added by `V20__seed_atlas_exercises.sql`
   from the muscle-group categories (first 9 tiles) of the public Polish exercise atlas at fabrykasily.pl/atlas-cwiczen.
   Only the exercise *names* come from that site; slugs (English kebab-case), primary/secondary muscle groups,

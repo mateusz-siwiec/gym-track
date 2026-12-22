@@ -196,27 +196,85 @@
 }
 
 .progression-recommendation p,
-.previous-workout-hint p {
+.previous-workout-hint {
+  margin-bottom: 1rem;
+}
+
+.previous-workout-hint-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.previous-workout-hint-header p {
+  flex: 1;
   margin: 0;
+  text-align: center;
+}
+
+.previous-workout-hint-header button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+  color: var(--accent);
+  border-color: transparent;
+  background: var(--accent-bg);
+}
+
+.previous-workout-hint-header button:disabled {
+  color: var(--text);
+  background: transparent;
+}
+
+.previous-workout-hint-date {
+  display: block;
   color: var(--text-h);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.previous-workout-hint-position {
+  display: block;
+  color: var(--text);
+  font-size: 0.8125rem;
 }
 
 .previous-workout-hint ol {
-  margin: 0.5rem 0 0;
+  margin: 0.25rem 0 0;
   padding: 0;
   list-style: none;
   color: var(--text);
 }
 
 .previous-workout-hint li {
-  padding: 0.25rem 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
   border-radius: var(--radius);
+}
+
+.previous-workout-hint li + li {
+  margin-top: 0.125rem;
+}
+
+.previous-workout-hint-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-h);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .previous-workout-hint .previous-workout-hint-current {
   background: var(--accent-bg);
   color: var(--text-h);
-  font-weight: 500;
 }
 
 .rest-timer {

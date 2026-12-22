@@ -61,11 +61,11 @@ export function formatSet({
 }): string {
   if (durationSeconds != null) {
     return weightKg > 0
-      ? `${formatSeconds(durationSeconds)} × ${weightKg} kg`
+      ? `${formatSeconds(durationSeconds)} × ${formatMeasurement(weightKg)} kg`
       : formatSeconds(durationSeconds)
   }
   const count = reps ?? 0
-  return weightKg > 0 ? `${count} × ${weightKg} kg` : i18n.t('common.repsCount', { count })
+  return weightKg > 0 ? `${count} × ${formatMeasurement(weightKg)} kg` : i18n.t('common.repsCount', { count })
 }
 
 /** Measurement value with up to two decimals (weight allows two), in the active language's number format. */

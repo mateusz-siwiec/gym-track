@@ -699,3 +699,30 @@
     outline-offset: 2px;
   }
 }
+
+/* Narrow screens: the card frame and its wide padding took about a quarter of a phone. Auth screens keep the card.
+   Same breakpoint as the mobile top bar and the hidden headings below, so no empty card top is left. */
+@media (max-width: 768px) {
+  .page-shell:has(> .page-card:is(.dashboard-card, .workout-card, .history-card, .plans-card, .measurements-card)) {
+    padding: 1rem 0.75rem 2rem;
+  }
+
+  .page-card:is(.dashboard-card, .workout-card, .history-card, .plans-card, .measurements-card) {
+    padding: 0.25rem 0;
+    border: 0;
+    box-shadow: none;
+  }
+}
+
+/* The mobile top bar already shows these titles; they stay readable to screen readers. */
+@media (max-width: 768px) {
+  .page-card h1.page-title-repeated {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

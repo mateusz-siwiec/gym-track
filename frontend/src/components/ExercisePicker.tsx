@@ -9,6 +9,8 @@ interface ExercisePickerProps {
   exercises: Exercise[]
   selectedId: string
   onChange: (exerciseId: string) => void
+  /** Hides the search and muscle filter behind a button, to keep the set fields high on the screen. */
+  collapsibleFilters?: boolean
 }
 
 function ExerciseOption({ exercise }: { exercise: Exercise }) {
@@ -30,10 +32,21 @@ function ExerciseGroup({ label, items }: { label: string; items: Exercise[] }) {
   )
 }
 
-export default function ExercisePicker({ exercises, selectedId, onChange }: ExercisePickerProps) {
+export default function ExercisePicker({ exercises, selectedId, onChange, collapsibleFilters }: ExercisePickerProps) {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const [muscle, setMuscle] = useState('')
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const showFilters = !collapsibleFilters || filtersOpen
+
+  function toggleFilters() {
+    // A hidden filter must not keep narrowing the list.
+    if (filtersOpen) {
+      setQuery('')
+      setMuscle('')
+    }
+    setFiltersOpen(!filtersOpen)
+  }
 
   const matchedIds = new Set(
     exercises
@@ -48,6 +61,17 @@ export default function ExercisePicker({ exercises, selectedId, onChange }: Exer
 
   return (
     <div className="exercise-picker">
+      {collapsibleFilters && (
+        <button
+          type="button"
+          className="btn-secondary exercise-picker-toggle"
+          aria-expanded={filtersOpen}
+          onClick={toggleFilters}
+        >
+          {t(filtersOpen ? 'exercises.picker.hideFilters' : 'exercises.picker.showFilters')}
+        </button>
+      )}
+      {showFilters && (
       <div className="exercise-picker-filters">
         <div className="field">
           <label htmlFor="exercise-search">{t('exercises.picker.filterLabel')}</label>
@@ -61,6 +85,7 @@ export default function ExercisePicker({ exercises, selectedId, onChange }: Exer
         </div>
         <MuscleFilter id="exercise-muscle" value={muscle} onChange={setMuscle} />
       </div>
+      )}
       <div className="field">
         <label htmlFor="exercise-select">{t('exercises.picker.label')}</label>
         <select

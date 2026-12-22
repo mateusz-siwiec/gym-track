@@ -119,13 +119,19 @@ export default function HistoryDetailPage() {
               <ol>
                 {group.sets.map((set, index) => (
                   <li key={index}>
-                    {t('history.detail.setLine', { n: index + 1, set: formatSet(set) })}
+                    <span>
+                      {t('workout.setNumber', { n: index + 1 })}
+                      <span className="visually-hidden">: </span>
+                    </span>
+                    <span className="history-set-value">
+                      {formatSet(set)}
                     {set.personalRecord && (
                       <span className="pr-badge" role="img" aria-label={t('common.personalRecord')}>
                         PR
                       </span>
                     )}
                     {set.toFailure && <FailureBadge />}
+                    </span>
                   </li>
                 ))}
               </ol>
@@ -152,11 +158,11 @@ export default function HistoryDetailPage() {
           {confirming ? (
             <>
               <span>{t('history.detail.deleteConfirm')}</span>
-              <button type="button" className="btn-danger" disabled={deleting} onClick={handleDelete}>
-                {t('common.confirm')}
-              </button>
               <button type="button" className="btn-secondary" disabled={deleting} onClick={() => setConfirming(false)}>
                 {t('common.cancel')}
+              </button>
+              <button type="button" className="btn-danger" disabled={deleting} onClick={handleDelete}>
+                {t('common.confirm')}
               </button>
             </>
           ) : (

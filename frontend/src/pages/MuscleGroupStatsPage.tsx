@@ -128,7 +128,7 @@ export default function MuscleGroupStatsPage() {
         <Link to="/" className="history-back">
           {t('muscleStats.back')}
         </Link>
-        <h1>{t('muscleStats.title')}</h1>
+        <h1 className="page-title-repeated">{t('muscleStats.title')}</h1>
         <div className="dashboard-toggle" role="group" aria-label={t('dashboard.windowLabel')}>
           {WINDOW_OPTIONS.map((option) => (
             <button
@@ -138,7 +138,7 @@ export default function MuscleGroupStatsPage() {
               aria-pressed={days === option.value}
               onClick={() => setDays(option.value)}
             >
-              {option.label ?? t('dashboard.windowAll')}
+              {option.label === null ? t('dashboard.windowAll') : t('dashboard.windowDays', { days: option.label })}
             </button>
           ))}
         </div>

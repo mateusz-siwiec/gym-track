@@ -18,6 +18,7 @@ async function openWorkout(page: Page, user: ApiUser) {
   await page.waitForLoadState('networkidle')
   await page.getByRole('button', { name: 'Start workout' }).click()
   await expect(page.locator('#exercise-select')).toBeVisible()
+  await page.getByRole('button', { name: 'Filter list' }).click()
 }
 
 async function openPlanEditor(page: Page, user: ApiUser) {

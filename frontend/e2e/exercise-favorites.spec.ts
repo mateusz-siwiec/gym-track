@@ -232,6 +232,7 @@ async function openWorkoutPicker(page: Page, user: ApiUser, lang: 'en' | 'pl' = 
   await page.waitForLoadState('networkidle')
   await page.getByRole('button', { name: lang === 'pl' ? 'Rozpocznij trening' : 'Start workout' }).click()
   await expect(page.locator('#exercise-select')).toBeVisible()
+  await page.getByRole('button', { name: lang === 'pl' ? 'Filtruj listę' : 'Filter list' }).click()
 }
 
 const BENCH = 'Barbell Bench Press — Mid chest'
@@ -300,6 +301,7 @@ test('workout picker: starred exercises are grouped first and listed once; no fa
   await expect(select.locator('option', { hasText: /^Seated Leg Curl —/ })).toHaveCount(1)
 
   // With only favourites matching, the other group disappears.
+  await page.getByRole('button', { name: 'Filter list' }).click()
   await page.locator('#exercise-search').fill('seated leg curl')
   await expect(select.locator('optgroup')).toHaveCount(1)
 })

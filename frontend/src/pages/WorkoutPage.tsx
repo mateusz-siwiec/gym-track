@@ -255,7 +255,7 @@ export default function WorkoutPage() {
     return (
       <div className="page-shell">
         <main className="page-card workout-card">
-          <h1>{t('workout.title')}</h1>
+          <h1 className="page-title-repeated">{t('workout.title')}</h1>
           <div role="status">
             <span className="visually-hidden">{t('workout.loading')}</span>
             <div className="skeleton skeleton-button" aria-hidden="true" />
@@ -269,7 +269,7 @@ export default function WorkoutPage() {
   return (
     <div className="page-shell">
       <main className="page-card workout-card">
-        <h1>{t('workout.title')}</h1>
+        <h1 className="page-title-repeated">{t('workout.title')}</h1>
         {error && <p className="error-text" role="alert">{translateError(error.err, error.key)}</p>}
         {session === null ? (
           <div className="workout-start">
@@ -345,6 +345,7 @@ export default function WorkoutPage() {
                 exercises={exercises}
                 selectedId={selectedExercise}
                 onChange={handleSelect}
+                collapsibleFilters
               />
               <div className="exercise-picker-actions">
                 {selectedItem && <TechniqueTooltip exercise={selectedItem} />}
@@ -386,15 +387,17 @@ export default function WorkoutPage() {
             {selectedExercise && (
               <ProgressionChart exerciseId={selectedExercise} refreshKey={refreshKey} />
             )}
-            <section className="workout-section">
-              <h2>{t('workout.loggedSets')}</h2>
-              <SessionSetList
-                sets={session.sets}
-                exercisesById={exercisesById}
-                onDelete={handleDelete}
-              />
-            </section>
-            {session.sets.length === 0 && (
+            {session.sets.length > 0 && (
+              <section className="workout-section">
+                <h2>{t('workout.loggedSets')}</h2>
+                <SessionSetList
+                  sets={session.sets}
+                  exercisesById={exercisesById}
+                  onDelete={handleDelete}
+                />
+              </section>
+            )}
+            {session.sets.length === 0 && !confirmingEnd && (
               <p className="page-subtext" role="status">
                 {t('workout.emptyNotice')}
               </p>
@@ -402,9 +405,6 @@ export default function WorkoutPage() {
             {confirmingEnd ? (
               <div className="workout-end-confirm">
                 <span>{session.sets.length === 0 ? t('workout.endEmptyConfirm') : t('workout.endConfirm')}</span>
-                <button type="button" className="btn-danger" disabled={busy} onClick={handleEnd}>
-                  {t('common.confirm')}
-                </button>
                 <button
                   type="button"
                   className="btn-secondary"
@@ -412,6 +412,9 @@ export default function WorkoutPage() {
                   onClick={() => setConfirmingEnd(false)}
                 >
                   {t('common.cancel')}
+                </button>
+                <button type="button" className="btn-danger" disabled={busy} onClick={handleEnd}>
+                  {t('common.confirm')}
                 </button>
               </div>
             ) : (
